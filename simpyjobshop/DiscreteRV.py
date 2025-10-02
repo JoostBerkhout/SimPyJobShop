@@ -171,7 +171,7 @@ class CustomRV(DiscreteRV):
         values : list[int]
             Possible values the random variable can take.
         probs : list[float]
-            Probabilities for each value (must sum to 1).
+            Probabilities for each value (>=0 and must sum to 1).
         seed : int, optional
             Seed for the random number generator.
         """
