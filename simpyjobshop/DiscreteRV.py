@@ -33,7 +33,15 @@ class DiscreteRV:
         self.seed = seed
         self.rng = np.random.default_rng(seed)
 
-    def copy(self):
+    def __eq__(self, other) -> bool:
+        if not isinstance(other, DiscreteRV):
+            return False
+        dist_eq = self.distribution.dist.name == other.distribution.dist.name
+        seed_eq = self.seed == other.seed
+        rng_eq = self.rng.bit_generator.state == other.rng.bit_generator.state
+        return dist_eq and seed_eq and rng_eq
+
+    def copy(self) -> "DiscreteRV":
         """
         Creates a (deep)copy of the object.
 

@@ -162,3 +162,22 @@ def test_discrete_rv_reset_rng():
     rv.reset_rng()
     samples_after_reset = rv.rvs(size=5)
     np.testing.assert_array_equal(samples, samples_after_reset)
+
+
+def test_equality():
+    dist1 = poisson(mu=5)
+    dist2 = poisson(mu=5)
+    rv1 = DiscreteRV(dist1, seed=42)
+    rv2 = DiscreteRV(dist2, seed=42)
+    rv3 = DiscreteRV(dist1, seed=43)
+
+    assert rv1 == rv2
+    assert rv1 != rv3
+    rv1.rvs()
+    assert rv1 != rv2
+    rv2.rvs()
+    assert rv1 == rv2
+    rv1.reset_rng()
+    assert rv1 != rv2
+    rv2.reset_rng()
+    assert rv1 == rv2
