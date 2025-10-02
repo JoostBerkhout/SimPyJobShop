@@ -41,7 +41,7 @@ def copy_distributions(distributions, entity):
     return copy_dist1, copy_dist2
 
 
-def test_random_entity_methods_for_all():
+def test_random_entity_methods():
     """Tests for RandomEntity class methods."""
 
     job = Job()

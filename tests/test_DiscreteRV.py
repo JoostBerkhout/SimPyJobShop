@@ -19,7 +19,7 @@ def test_discrete_rv_copy():
     assert rv_copy.seed == rv.seed
     assert rv_copy.distribution == rv.distribution
     samples1 = rv.rvs(size=10)
-    samples2 = rv.rvs(size=10)
+    samples2 = rv_copy.rvs(size=10)
     np.testing.assert_array_equal(samples1, samples2)
 
 
