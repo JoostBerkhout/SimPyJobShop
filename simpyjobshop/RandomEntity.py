@@ -1,7 +1,5 @@
-from pyjobshop import Job, Task
+from pyjobshop import Job, SetupTime, Task
 from simpyjobshop.DiscreteRV import DiscreteRV
-
-EntityDistributions = dict[str, DiscreteRV] | dict[tuple[int, int], DiscreteRV]
 
 
 class RandomEntity:
@@ -10,20 +8,16 @@ class RandomEntity:
 
     def __init__(
         self,
-        entity: Job | Task | dict[tuple[int, int], int],
-        distributions: EntityDistributions,
+        entity: Job | Task | SetupTime,
+        distributions: dict[str, DiscreteRV],
     ):
         """
         Parameters
         ----------
-        entity : Job | Task | dict
+        entity : Job | Task | SetupTime
             A PyJobShop entity whose attributes should be randomized.
-            TODO: I do not like that there is a dict here. Maybe create a
-                separate class for setup times? Or use a setup_times type?
-                Alternatively, use a generic Entity type that can access a
-                Job, Task and dict in a uniform way?
         distributions : EntityDistributions
-            Maps entity's attribute names or dict keys to their distributions.
+            Maps entity's attribute names to their distributions.
         """
         self.entity = entity
         self.distributions = distributions
@@ -47,13 +41,11 @@ class RandomEntity:
 
     def _apply(self, func):
         """Applies a function to all distributions and assigns the results
-        to all corresponding entity values."""
+        to all corresponding entity values after casting it to an int."""
         for key, dist in self.distributions.items():
             fun_result = int(func(dist))
-            if isinstance(self.entity, dict):
-                self.entity[key] = fun_result
-            else:
-                setattr(self.entity, key, fun_result)
+            private_key = "_" + key
+            setattr(self.entity, private_key, fun_result)
 
 
 class RandomJob(RandomEntity):
@@ -70,12 +62,12 @@ class RandomTask(RandomEntity):
         super().__init__(task, distributions)
 
 
-class RandomSetupTimes(RandomEntity):
-    """Wrapper for a setup times dictionary with random values."""
+class RandomSetupTime(RandomEntity):
+    """Wrapper for a PyJobShop SetupTime with random attributes."""
 
     def __init__(
         self,
-        setup_times: dict[tuple[int, int], int],
-        distributions: dict[tuple[int, int], DiscreteRV],
+        setup_time: SetupTime,
+        distributions: dict[str, DiscreteRV],
     ):
-        super().__init__(setup_times, distributions)
+        super().__init__(setup_time, distributions)
