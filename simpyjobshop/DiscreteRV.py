@@ -1,5 +1,6 @@
 import numpy as np
 from scipy.stats import poisson, rv_discrete
+from scipy.stats._distn_infrastructure import rv_frozen, rv_sample
 
 # TODO: Add general distributions scipy?
 # TODO: Renaming to RandomVariable? Assuming that everything is discrete
@@ -34,12 +35,80 @@ class DiscreteRV:
         self.rng = np.random.default_rng(seed)
 
     def __eq__(self, other) -> bool:
+        """
+        Determine whether two DiscreteRV instances are equal.
+
+        Two DiscreteRV instances are considered equal if:
+        1. Their underlying probability distributions are the same
+           (checked via ``DiscreteRV.same_distribution``).
+        2. They were initialized with the same random seed.
+        3. Their random number generators are in the same internal state.
+
+        Parameters
+        ----------
+        other : object
+            The object to compare against. Must be an instance of
+            ``DiscreteRV`` to be considered for equality.
+
+        Returns
+        -------
+        bool
+            True if both objects represent the same random variable,
+            False otherwise.
+
+        Notes
+        -----
+        - Distribution equality is checked structurally (type, parameters,
+          support), not by object identity.
+        - RNG state equality ensures reproducibility: two DiscreteRV instances
+          that have generated different numbers will not be equal, even if
+          their distributions and seeds match.
+        """
         if not isinstance(other, DiscreteRV):
             return False
-        dist_eq = self.distribution.dist.name == other.distribution.dist.name
+        dist1, dist2 = self.distribution, other.distribution
+        dist_eq = DiscreteRV.same_distribution(dist1, dist2)
         seed_eq = self.seed == other.seed
         rng_eq = self.rng.bit_generator.state == other.rng.bit_generator.state
         return dist_eq and seed_eq and rng_eq
+
+    @staticmethod
+    def same_distribution(rv1: rv_discrete, rv2: rv_discrete) -> bool:
+        """
+        Compare two scipy.stats distributions for equality.
+
+        TODO: Perhaps there is a cleaner way for this method, if this method
+            is needed at all. It is now only used in __eq__() which is used
+            in turn in tests. So perhaps it can be removed.
+
+        Parameters
+        ----------
+        rv1, rv2 : rv_discrete
+            The two distributions to compare.
+
+        Returns
+        -------
+        bool
+            True if both are the same distribution (same type + parameters).
+        """
+
+        # Case 1: both are frozen scipy distributions
+        if isinstance(rv1, rv_frozen) and isinstance(rv2, rv_frozen):
+            return (
+                rv1.dist.name == rv2.dist.name
+                and rv1.args == rv2.args
+                and rv1.kwds == rv2.kwds
+            )
+
+        # Case 2: both are rv_sample (from rv_discrete(values=(xk, pk)))
+        if isinstance(rv1, rv_sample) and isinstance(rv2, rv_sample):
+            return (
+                rv1.name == rv2.name
+                and np.array_equal(rv1.xk, rv2.xk)
+                and np.allclose(rv1.pk, rv2.pk)  # allow float tolerance
+            )
+
+        return False
 
     def copy(self) -> "DiscreteRV":
         """
@@ -137,6 +206,12 @@ class SeededPoisson(DiscreteRV):
 class Constant(DiscreteRV):
     """
     A constant random variable that always returns the same value.
+    TODO: rv.ppf(0) gives constant minus 1! So not always the same. Idea:
+      overwrite the DiscreteRV methods? Alternatively, we can allow that
+      constant/ints a re set in PyJobShop and just leave them alone. In the
+      set methods, we should only consider the distribution methods. Or perhaps
+      even cleaner: when adding a random entity -> make a distinction between
+      what is random and what is not.
 
     Attributes
     ----------
@@ -183,12 +258,5 @@ class CustomRV(DiscreteRV):
         seed : int, optional
             Seed for the random number generator.
         """
-        if len(values) != len(probs):
-            raise ValueError("values and probs must be of the same length.")
-        if min(probs) < 0:
-            raise ValueError("Probabilities must be >= 0.")
-        if not abs(sum(probs) - 1.0) < 1e-10:
-            raise ValueError("Probabilities must sum to 1.")
-
         dist = rv_discrete(name="custom_rv", values=(values, probs))
         super().__init__(dist, seed)

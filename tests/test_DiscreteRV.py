@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from scipy.stats import poisson
+from scipy.stats import poisson, rv_discrete
 
 from simpyjobshop.DiscreteRV import (
     Constant,
@@ -15,9 +15,8 @@ def test_discrete_rv_copy():
     rv = DiscreteRV(distribution, seed=42)
     rv_copy = rv.copy()
 
-    assert isinstance(rv_copy, DiscreteRV)
-    assert rv_copy.seed == rv.seed
-    assert rv_copy.distribution == rv.distribution
+    assert rv == rv_copy
+
     samples1 = rv.rvs(size=10)
     samples2 = rv_copy.rvs(size=10)
     np.testing.assert_array_equal(samples1, samples2)
@@ -110,17 +109,17 @@ def test_custom_rv_valid_distribution():
 
 
 def test_custom_rv_invalid_length():
-    with pytest.raises(ValueError, match="same length"):
+    with pytest.raises(ValueError, match="same shape"):
         CustomRV([1, 2], [0.5])
 
 
 def test_custom_rv_negative_probability():
-    with pytest.raises(ValueError, match=">= 0"):
+    with pytest.raises(ValueError, match="pk must be non-negative"):
         CustomRV([1, 2], [0.6, -0.4])
 
 
 def test_custom_rv_probabilities_not_summing_to_one():
-    with pytest.raises(ValueError, match="sum to 1"):
+    with pytest.raises(ValueError, match="sum of provided pk is not 1"):
         CustomRV([1, 2, 3], [0.3, 0.3, 0.3])
 
 
@@ -164,20 +163,102 @@ def test_discrete_rv_reset_rng():
     np.testing.assert_array_equal(samples, samples_after_reset)
 
 
-def test_equality():
-    dist1 = poisson(mu=5)
-    dist2 = poisson(mu=5)
-    rv1 = DiscreteRV(dist1, seed=42)
-    rv2 = DiscreteRV(dist2, seed=42)
-    rv3 = DiscreteRV(dist1, seed=43)
+@pytest.fixture(params=["poisson", "custom"])
+def rv_factory(request):
+    """Factory fixture for creating DiscreteRV or CustomRV.
 
+    Parameters
+    ----------
+    request.param : {"poisson", "custom"}
+        Distribution type to build.
+
+    Returns
+    -------
+    function
+        A factory function that accepts a `seed` and returns the
+        corresponding random variable.
+    """
+    kind = request.param
+
+    def _factory(seed=42):
+        if kind == "poisson":
+            return DiscreteRV(poisson(mu=5), seed=seed)
+        elif kind == "custom":
+            return CustomRV([0, 10], [0.5, 0.5], seed=seed)
+        else:
+            raise ValueError(f"Unknown kind: {kind}")
+
+    return _factory
+
+
+def test_equality(rv_factory):
+    rv1 = rv_factory(seed=42)
+    rv2 = rv_factory(seed=42)
     assert rv1 == rv2
-    assert rv1 != rv3
-    rv1.rvs()
+
+
+def test_seed_inequality(rv_factory):
+    rv1 = rv_factory(seed=42)
+    rv2 = rv_factory(seed=43)
     assert rv1 != rv2
-    rv2.rvs()
+
+
+def test_rng_state_inequality(rv_factory):
+    rv1 = rv_factory(seed=42)
+    rv2 = rv_factory(seed=42)
+
+    rv1.rvs(size=1)
+    assert rv1 != rv2
+
+    rv2.rvs(size=1)
     assert rv1 == rv2
+
     rv1.reset_rng()
     assert rv1 != rv2
+
     rv2.reset_rng()
     assert rv1 == rv2
+
+
+def test_same_frozen_poisson_same_params():
+    rv1 = poisson(mu=5)
+    rv2 = poisson(mu=5)
+    assert DiscreteRV.same_distribution(rv1, rv2)
+
+
+def test_same_frozen_poisson_different_params():
+    rv1 = poisson(mu=5)
+    rv2 = poisson(mu=6)
+    assert not DiscreteRV.same_distribution(rv1, rv2)
+
+
+def test_same_frozen_different_distributions():
+    rv1 = poisson(mu=5)
+    rv2 = rv_discrete(values=([0, 10], [0.5, 0.5]))  # same mean
+    assert not DiscreteRV.same_distribution(rv1, rv2)
+
+
+def test_same_rv_sample_equal():
+    xk = [0, 3]
+    pk = [0.5, 0.5]
+    rv1 = rv_discrete(values=(xk, pk))
+    rv2 = rv_discrete(values=(xk, pk))
+    assert DiscreteRV.same_distribution(rv1, rv2)
+
+
+def test_same_rv_sample_different_support():
+    rv1 = rv_discrete(values=([0, 3], [0.5, 0.5]))
+    rv2 = rv_discrete(values=([0, 4], [0.5, 0.5]))
+    assert not DiscreteRV.same_distribution(rv1, rv2)
+
+
+def test_same_rv_sample_different_probabilities():
+    rv1 = rv_discrete(values=([0, 3], [0.5, 0.5]))
+    rv2 = rv_discrete(values=([0, 3], [0.6, 0.4]))
+    assert not DiscreteRV.same_distribution(rv1, rv2)
+
+
+def test_mixed_rv_frozen_and_sample_not_equal():
+    rv1 = poisson(mu=5)
+    rv2 = rv_discrete(values=([0, 10], [0.5, 0.5]))  # same mean
+    assert not DiscreteRV.same_distribution(rv1, rv2)
