@@ -90,13 +90,18 @@ class DiscreteRV:
         -------
         bool
             True if both are the same distribution (same type + parameters).
+
+        Notes
+        -----
+        - Parameters are compared with numerical tolerance via ``np.allclose``.
+        TODO: Refine note and test for it! Maybe just use np.array_equal?
         """
 
         # Case 1: both are frozen scipy distributions
         if isinstance(rv1, rv_frozen) and isinstance(rv2, rv_frozen):
             return (
                 rv1.dist.name == rv2.dist.name
-                and rv1.args == rv2.args
+                and np.allclose(rv1.args, rv2.args)  # allow float tolerance
                 and rv1.kwds == rv2.kwds
             )
 
@@ -201,41 +206,6 @@ class SeededPoisson(DiscreteRV):
             The seed for the random number generator. Defaults to 0.
         """
         super().__init__(poisson(mu=lam, loc=loc), seed)
-
-
-class Constant(DiscreteRV):
-    """
-    A constant random variable that always returns the same value.
-    TODO: rv.ppf(0) gives constant minus 1! So not always the same. Idea:
-      overwrite the DiscreteRV methods? Alternatively, we can allow that
-      constant/ints a re set in PyJobShop and just leave them alone. In the
-      set methods, we should only consider the distribution methods. Or perhaps
-      even cleaner: when adding a random entity -> make a distinction between
-      what is random and what is not.
-
-    Attributes
-    ----------
-    value : int
-        The constant value returned by the random variable.
-    """
-
-    def __init__(self, value: int, seed: int = 0) -> None:
-        """
-        Initializes the Constant random variable.
-
-        Parameters
-        ----------
-        value : int
-            The constant value to be returned by the random variable.
-        seed : int, optional
-            The seed for the random number generator. Not used in this case.
-        """
-        # Create a custom discrete distribution with the constant value
-        xk = [value]  # The value the generator will always return
-        pk = [1]  # Probability of returning the constant value (100%)
-
-        # Call the parent class constructor with this custom distribution
-        super().__init__(rv_discrete(name="constant", values=(xk, pk)), seed)
 
 
 class CustomRV(DiscreteRV):

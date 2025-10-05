@@ -3,7 +3,6 @@ import pytest
 from scipy.stats import poisson, rv_discrete
 
 from simpyjobshop.DiscreteRV import (
-    Constant,
     CustomRV,
     DiscreteRV,
     SeededPoisson,
@@ -75,31 +74,6 @@ def test_seeded_poisson_mean_var():
 
     assert sp.mean() == pytest.approx(lam)
     assert sp.var() == pytest.approx(lam)
-
-
-def test_constant_rvs():
-    value = 42
-    const_rv = Constant(value=value, seed=0)
-
-    samples = const_rv.rvs(size=10)
-    assert all(sample == value for sample in samples)
-    assert len(samples) == 10
-
-
-def test_constant_mean_var():
-    value = 42
-    const_rv = Constant(value=value, seed=0)
-
-    assert const_rv.mean() == pytest.approx(value)
-    assert const_rv.var() == 0
-
-
-def test_constant_ppf():
-    value = 42
-    const_rv = Constant(value=value, seed=0)
-
-    for p in [0.1, 0.5, 0.9, 1.0]:
-        assert const_rv.ppf(p) == value
 
 
 def test_custom_rv_valid_distribution():

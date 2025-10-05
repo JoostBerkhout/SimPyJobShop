@@ -61,7 +61,7 @@ def test_solve_percentile_1(base_model):
 def test_solve_percentile_low(base_model):
     base_model.set_percentile_data(0)
     result = base_model.solve(display=False)
-    assert result.objective == 0
+    assert result.objective == 4
     assert result.status.value == "Optimal"
 
     base_model.set_percentile_data(0.01)
@@ -111,3 +111,46 @@ def test_mean_and_percentile_consecutive(base_model):
     result = base_model.solve(display=False)
     assert result.objective == 0
     assert result.status.value == "Optimal"
+
+
+split_params = RandomModel.split_params
+
+
+def test_split_params():
+    def f(a, b, c, d, e):
+        pass
+
+    rv1 = CustomRV([0, 1], [0.5, 0.5])
+    rv2 = CustomRV([0, 2], [0.5, 0.5])
+    job = RandomModel().add_job().entity
+    constants, rvs = split_params(f, 5, rv1, job, rv2, "42")
+
+    assert constants == {"a": 5, "c": job, "e": "42"}
+    assert rvs == {"b": rv1, "d": rv2}
+
+    # Test with keywords and different order
+    constants, rvs = split_params(f, e=5, c=rv1, d=job, b=rv2, a="42")
+    assert constants == {"a": "42", "d": job, "e": 5}
+    assert rvs == {"c": rv1, "b": rv2}
+
+
+def test_split_params_with_keywords():
+    dist = CustomRV([0, 1], [0.5, 0.5])
+
+    def f(a, b, c=10, d=dist, e=None):
+        pass
+
+    rv = CustomRV([0, 1], [0.5, 0.5])
+    constants, rvs = split_params(f, b=rv, a=5)
+
+    assert constants == {"a": 5, "c": 10, "e": None}
+    assert rvs == {"b": rv, "d": dist}
+
+
+def test_split_params_with_empty_function_signature():
+    def f():
+        pass
+
+    constants, rvs = split_params(f)
+    assert constants == {}
+    assert rvs == {}
