@@ -14,25 +14,25 @@ class RandomEntity:
         """
         Parameters
         ----------
-        entity : Job | Task | SetupTime
+        entity
             A PyJobShop entity whose attributes should be randomized.
-        distributions : EntityDistributions
+        distributions
             Maps entity's attribute names to their distributions.
         """
         self.entity = entity
         self.distributions = distributions
 
     def set_mean_values(self):
-        """Assigns mean values to all entity values."""
+        """Assigns int-casted mean values to all entity values."""
         self._apply(lambda dist: dist.mean())
 
-    def set_percentiles(self, p: float):
-        """Assigns p-percentiles values to all entity values."""
+    def set_quantiles(self, p: float):
+        """Assigns int-casted p-quantile values to all entity values."""
         self._apply(lambda dist: dist.ppf(p))
 
     def set_random_values(self):
-        """Assigns random values to all entity values."""
-        self._apply(lambda dist: dist.rvs())
+        """Assigns int-casted random values to all entity values."""
+        self._apply(lambda dist: dist.rvs()[0])
 
     def reset_rngs(self):
         """Resets the random number generators (RNGs) of all distributions."""

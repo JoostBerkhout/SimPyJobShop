@@ -39,7 +39,7 @@ def test_random_entity_methods():
         assert entity._attr1 == 5  # type: ignore
         assert entity._attr2 == 10  # type: ignore
 
-        rand_entity.set_percentiles(0.9)
+        rand_entity.set_quantiles(0.9)
         assert entity._attr1 == poisson(5).ppf(0.9)  # type: ignore
         assert entity._attr2 == poisson(10).ppf(0.9)  # type: ignore
 

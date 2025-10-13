@@ -1,0 +1,42 @@
+from simpyjobshop.RandomModel import RandomModel
+
+
+def one_machine_with_setup(
+    dur_task1: int = 1, dur_task2: int = 2
+) -> RandomModel:
+    """
+    Returns a deterministic single machine scheduling model with setup times.
+    """
+
+    rand_model = RandomModel()
+    rand_job = rand_model.add_job()
+    job = rand_job.entity
+    machine = rand_model.add_machine()
+    tasks = [rand_model.add_task(job=job) for _ in range(2)]
+    rand_model.add_mode(tasks[0], machine, dur_task1)
+    rand_model.add_mode(tasks[1], machine, dur_task2)
+    rand_model.add_setup_time(machine, tasks[1], tasks[0], 10)
+
+    return rand_model
+
+
+def two_machines_with_setup(
+    dur_task1: int = 1, dur_task2: int = 2
+) -> RandomModel:
+    """
+    Returns a deterministic two machine scheduling model.
+    """
+
+    rand_model = RandomModel()
+    rand_job = rand_model.add_job()
+    job = rand_job.entity
+    machines = [rand_model.add_machine() for _ in range(2)]
+    tasks = [rand_model.add_task(job=job) for _ in range(2)]
+    rand_model.add_mode(tasks[0], machines[0], dur_task1)
+    rand_model.add_mode(tasks[0], machines[1], 10)
+    rand_model.add_mode(tasks[1], machines[0], dur_task2)
+    rand_model.add_mode(tasks[1], machines[1], 20)
+    rand_model.add_setup_time(machines[0], tasks[1], tasks[0], 10)
+    rand_model.add_setup_time(machines[1], tasks[1], tasks[0], 10)
+
+    return rand_model

@@ -1,122 +1,153 @@
-import pytest
-from numpy.testing import assert_equal
-
-from simpyjobshop.DiscreteRV import CustomRV, SeededPoisson
+from simpyjobshop.DiscreteRV import CustomRV
 from simpyjobshop.RandomModel import RandomModel
+
+
+def simple_random_model_with_job():
+    """
+    Simple model with 1 job with random attributes.
+    """
+
+    rand_model = RandomModel()
+    job_attrs = ["weight", "release_date", "due_date", "deadline"]
+    dists = {
+        name: CustomRV([idx, idx + 2], [0.5, 0.5])
+        for idx, name in enumerate(job_attrs)
+    }
+    rand_job = rand_model.add_job(**dists, name="job")
+    return rand_model, rand_job
 
 
 def test_add_job_attributes():
     """
     Tests that adding a job to the rand_model correctly sets the attributes.
     """
-    rand_model = RandomModel()
 
-    job_attrs = ["weight", "release_date", "due_date", "deadline"]
-    dists = {k: SeededPoisson(mean) for mean, k in enumerate(job_attrs)}
-    rand_job = rand_model.add_job(**dists, name="job")
+    rand_model, rand_job = simple_random_model_with_job()
     job = rand_job.entity
 
     # Check that the job attributes are initialized to their mean values
-    assert_equal(job.weight, 0)
-    assert_equal(job.release_date, 1)
-    assert_equal(job.due_date, 2)
-    assert_equal(job.deadline, 3)
-    assert_equal(job.name, "job")
+    assert job.weight == 1
+    assert job.release_date == 2
+    assert job.due_date == 3
+    assert job.deadline == 4
 
     # Check that the distributions are correctly stored in the RandomJob
+    job_attrs = ["weight", "release_date", "due_date", "deadline"]
+    dists = {
+        name: CustomRV([idx, idx + 2], [0.5, 0.5])
+        for idx, name in enumerate(job_attrs)
+    }
     assert rand_job.distributions == dists
 
 
-@pytest.fixture
-def base_model():
-    rand_model = RandomModel()
+def test_set_1_quantile():
+    """
+    Test set_quantile_data(1) for simple_random_model_with_job().
+    """
+    rand_model, rand_job = simple_random_model_with_job()
+    rand_model.set_quantile_data(1)
 
-    rv_due_date = CustomRV([0, 3], [0.5, 0.5])
-    rand_job = rand_model.add_job(due_date=rv_due_date)
-    job = rand_job.entity  # with due date set to 1
-    machine = rand_model.add_machine()
-    tasks = [rand_model.add_task(job=job) for _ in range(2)]
-
-    for task, duration in zip(tasks, [1, 2], strict=True):
-        rand_model.add_mode(task, machine, duration)
-
-    rand_model.set_objective(weight_total_tardiness=1)
-    yield rand_model
-    rand_model.reset_rngs()  # reset RNGs after test
+    # Check that the job attributes are correctly set
+    job = rand_job.entity
+    assert job.weight == 2
+    assert job.release_date == 3
+    assert job.due_date == 4
+    assert job.deadline == 5
 
 
-def test_solve(base_model):
-    result = base_model.solve(display=False)
-    assert result.objective == 2
-    assert result.status.value == "Optimal"
+def test_set_small_quantile():
+    """
+    Test set_quantile_data(p) with p small for simple_random_model_with_job().
+    """
+    rand_model, rand_job = simple_random_model_with_job()
+    rand_model.set_quantile_data(0)  # sets attributes to their min values - 1
+
+    # Check that the job attributes are correctly set
+    job = rand_job.entity
+    assert job.weight == -1
+    assert job.release_date == 0
+    assert job.due_date == 1
+    assert job.deadline == 2
+
+    # Check that the job attributes are correctly set for p=0.01
+    rand_model.set_quantile_data(0.01)  # sets attributes to their min values
+    assert job.weight == 0
+    assert job.release_date == 1
+    assert job.due_date == 2
+    assert job.deadline == 3
 
 
-def test_solve_percentile_1(base_model):
-    base_model.set_percentile_data(1)
-    result = base_model.solve(display=False)
-    assert result.objective == 0
-    assert result.status.value == "Optimal"
+def test_set_mean():
+    """
+    Test set_mean() for simple_random_model_with_job().
+    """
+    rand_model, rand_job = simple_random_model_with_job()
+    rand_model.set_random_data()  # set default means to some random data
+    rand_model.set_mean_data()
+
+    # Check that the job attributes are correctly set
+    job = rand_job.entity
+    assert job.weight == 1
+    assert job.release_date == 2
+    assert job.due_date == 3
+    assert job.deadline == 4
 
 
-def test_solve_percentile_low(base_model):
-    base_model.set_percentile_data(0)
-    result = base_model.solve(display=False)
-    assert result.objective == 4
-    assert result.status.value == "Optimal"
+def test_set_random_data():
+    """
+    Tests solve() with random data multiple times.
+    """
 
-    base_model.set_percentile_data(0.01)
-    result = base_model.solve(display=False)
-    assert result.objective == 3
-    assert result.status.value == "Optimal"
+    # Determine expected samples for job attributes
+    job_attrs = ["weight", "release_date", "due_date", "deadline"]
+    dists = {
+        name: CustomRV([idx, idx + 2], [0.5, 0.5])
+        for idx, name in enumerate(job_attrs)
+    }
+    expected_samples = {name: rv.rvs(5) for name, rv in dists.items()}
 
-
-def test_solve_mean(base_model):
-    base_model.set_mean_data()
-    result = base_model.solve(display=False)
-    assert result.objective == 2
-    assert result.status.value == "Optimal"
-
-
-def test_solve_random(base_model):
-    rv = CustomRV([0, 3], [0.5, 0.5])
-    due_dates = rv.rvs(5)
-    for due_date in due_dates:
-        base_model.set_random_data()
-        result = base_model.solve(display=False)
-        expected_objective = 3 - due_date
-        assert result.objective == expected_objective
-        assert result.status.value == "Optimal"
+    rand_model, rand_job = simple_random_model_with_job()
+    job = rand_job.entity
+    for idx in range(5):
+        rand_model.set_random_data()
+        assert job.weight == expected_samples["weight"][idx]
+        assert job.release_date == expected_samples["release_date"][idx]
+        assert job.due_date == expected_samples["due_date"][idx]
+        assert job.deadline == expected_samples["deadline"][idx]
 
 
-def test_reset_rngs(base_model):
-    rv = CustomRV([0, 3], [0.5, 0.5])
-    rand_job = list(base_model.job_to_rand_job.values())[0]
-    dist = rand_job.distributions["due_date"]
-    assert rv == dist
+def test_reset_rngs():
+    """
+    Tests reset_rngs() for simple_random_model_with_job().
+    """
 
-    base_model.set_random_data()
-    assert rv != dist
+    # Set independent distributions for testing
+    job_attrs = ["weight", "release_date", "due_date", "deadline"]
+    dists = {
+        name: CustomRV([idx, idx + 2], [0.5, 0.5])
+        for idx, name in enumerate(job_attrs)
+    }
 
-    base_model.reset_rngs()
-    assert rv == dist
+    rand_model, rand_job = simple_random_model_with_job()
+    assert rand_job.distributions == dists
+
+    rand_model.set_random_data()
+    assert rand_job.distributions != dists
+
+    rand_model.reset_rngs()
+    assert rand_job.distributions == dists
 
 
-def test_mean_and_percentile_consecutive(base_model):
-    base_model.set_mean_data()
-    result = base_model.solve(display=False)
-    assert result.objective == 2
-    assert result.status.value == "Optimal"
-
-    base_model.set_percentile_data(1)
-    result = base_model.solve(display=False)
-    assert result.objective == 0
-    assert result.status.value == "Optimal"
-
+# TODO: Also add the above test for other entities that can be random.
 
 split_params = RandomModel.split_params
 
 
-def test_split_params():
+def test_split_params_args():
+    """
+    Tests split_params with a function with only positional arguments.
+    """
+
     def f(a, b, c, d, e):
         pass
 
@@ -134,7 +165,10 @@ def test_split_params():
     assert rvs == {"c": rv1, "b": rv2}
 
 
-def test_split_params_with_keywords():
+def test_split_params_args_and_kwargs():
+    """
+    Tests split_params with a function with positional and keyword arguments.
+    """
     dist = CustomRV([0, 1], [0.5, 0.5])
 
     def f(a, b, c=10, d=dist, e=None):
@@ -148,6 +182,10 @@ def test_split_params_with_keywords():
 
 
 def test_split_params_with_empty_function_signature():
+    """
+    Tests split_params with a function with no parameters.
+    """
+
     def f():
         pass
 

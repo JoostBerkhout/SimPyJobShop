@@ -49,6 +49,7 @@ dev = [
     "pytest-cov>=5.0.0",
     "pytest-describe>=2.2.0",
     "codecov>=2.1.13",
+    "pyqt5>=5.15.11",
 ]
 docs = [
 ]
@@ -102,6 +103,7 @@ known-third-party = ["ortools"]
 [tool.pytest.ini_options]
 addopts = "--cov=. --cov-report=xml"
 testpaths = ["tests"]
+filterwarnings = ["error"]
 
 [tool.coverage.run]
 omit = [

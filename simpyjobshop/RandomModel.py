@@ -2,7 +2,8 @@ import inspect
 from itertools import chain
 from typing import Any, Callable, Dict, Iterable, Tuple
 
-from pyjobshop import MAX_VALUE, Model
+from pyjobshop import MAX_VALUE, Model, Result, Solution
+from simpyjobshop import solve
 from simpyjobshop.DiscreteRV import DiscreteRV
 from simpyjobshop.RandomEntity import (
     RandomEntity,
@@ -32,6 +33,7 @@ class RandomModel(Model):
             self.rand_setup_times.values(),  # type: ignore
         )
 
+    # TODO: Implement RandomModel.copy()
     # def copy(self):
     #     new_model = RandomModel()
     #
@@ -138,12 +140,13 @@ class RandomModel(Model):
         return rand_job
 
     def set_mean_data(self):
+        # TODO: Create doc strings and ensure it is consistent
         for rand_entity in self.all_random_entities:
             rand_entity.set_mean_values()
 
-    def set_percentile_data(self, p: float = 0.5):
+    def set_quantile_data(self, p: float = 0.5):
         for rand_entity in self.all_random_entities:
-            rand_entity.set_percentiles(p)
+            rand_entity.set_quantiles(p)
 
     def set_random_data(self):
         for rand_entity in self.all_random_entities:
@@ -152,3 +155,65 @@ class RandomModel(Model):
     def reset_rngs(self):
         for rand_entity in self.all_random_entities:
             rand_entity.reset_rngs()
+
+    def solve(
+        self,
+        solver: str = "ortools",
+        time_limit: float = float("inf"),
+        display: bool = True,
+        num_workers: int | None = None,
+        initial_solution: Solution | None = None,
+        fix_solution: Solution | None = None,
+        exclude_solutions: list[Solution] | None = None,
+        callback: object | None = None,
+        **kwargs,
+    ) -> Result:
+        """
+        Solves the problem data instance created by the model.
+
+        It is a wrapper around `pyjobshop.solve.solve` to allow for callbacks
+        and fixing of solutions for simulation purposes.
+
+        Parameters
+        ----------
+        solver
+            The solver to use. Either ``'ortools'`` (default) or
+            ``'cpoptimizer'``.
+        time_limit
+            The time limit for the solver in seconds. Default ``float('inf')``.
+        display
+            Whether to display the solver output. Default ``True``.
+        num_workers
+            The number of workers to use for parallel solving. If not
+            specified, the default of the selected solver is used, which is
+            typically the number of available CPU cores.
+        initial_solution
+            An initial solution to start the solver from. Default is no
+            solution.
+        fix_solution
+            A solution to fix the model to. Default is no solution.
+        exclude_solutions
+            A list of solutions to exclude from the model. Default is none.
+        callback
+            A callback that can be given to the solver.
+        kwargs
+            Additional parameters passed to the solver.
+
+        Returns
+        -------
+        Result
+            A Result object containing the best found solution and additional
+            information about the solver run.
+        """
+        return solve(
+            self.data(),
+            solver,
+            time_limit,
+            display,
+            num_workers,
+            initial_solution,
+            fix_solution,
+            exclude_solutions,
+            callback,
+            **kwargs,
+        )
