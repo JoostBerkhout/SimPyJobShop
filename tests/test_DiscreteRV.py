@@ -9,19 +9,10 @@ from simpyjobshop.DiscreteRV import (
 )
 
 
-def test_discrete_rv_copy():
-    distribution = poisson(mu=5)
-    rv = DiscreteRV(distribution, seed=42)
-    rv_copy = rv.copy()
-
-    assert rv == rv_copy
-
-    samples1 = rv.rvs(size=10)
-    samples2 = rv_copy.rvs(size=10)
-    np.testing.assert_array_equal(samples1, samples2)
-
-
 def test_discrete_rv_rvs():
+    """
+    Test random variate sampling (RVS) from DiscreteRV.
+    """
     distribution = poisson(mu=5)
     rv = DiscreteRV(distribution, seed=42)
     samples = rv.rvs(size=5)
@@ -31,6 +22,9 @@ def test_discrete_rv_rvs():
 
 
 def test_discrete_rv_mean_var():
+    """
+    Test mean and variance computation of DiscreteRV.
+    """
     distribution = poisson(mu=5)
     rv = DiscreteRV(distribution, seed=42)
 
@@ -39,6 +33,9 @@ def test_discrete_rv_mean_var():
 
 
 def test_discrete_rv_ppf():
+    """
+    Test percent-point function (PPF) of DiscreteRV.
+    """
     distribution = poisson(mu=5)
     rv = DiscreteRV(distribution, seed=42)
 
@@ -48,6 +45,9 @@ def test_discrete_rv_ppf():
 
 
 def test_seeded_poisson_rvs():
+    """
+    Test random variate sampling (RVS) from SeededPoisson.
+    """
     lam = 7
     sp = SeededPoisson(lam=lam, seed=0)
 
@@ -58,6 +58,9 @@ def test_seeded_poisson_rvs():
 
 
 def test_seeded_loc_poisson_rvs():
+    """
+    Test SeededPoisson random variate sampling (RVS) with location (loc).
+    """
     lam = 7
     loc = 5
     sp = SeededPoisson(lam=lam, loc=loc, seed=0)
@@ -69,6 +72,9 @@ def test_seeded_loc_poisson_rvs():
 
 
 def test_seeded_poisson_mean_var():
+    """
+    Test mean and variance computation of SeededPoisson.
+    """
     lam = 7
     sp = SeededPoisson(lam=lam, seed=0)
 
@@ -77,27 +83,42 @@ def test_seeded_poisson_mean_var():
 
 
 def test_custom_rv_valid_distribution():
+    """
+    Test creating a valid CustomRV and sampling from it.
+    """
     rv = CustomRV([1, 2, 3], [0.2, 0.3, 0.5])
     sample = rv.rvs(size=10)
     assert all(x in [1, 2, 3] for x in sample)
 
 
 def test_custom_rv_invalid_length():
+    """
+    Test creating a CustomRV with invalid length gives a ValueError.
+    """
     with pytest.raises(ValueError, match="same shape"):
         CustomRV([1, 2], [0.5])
 
 
 def test_custom_rv_negative_probability():
+    """
+    Test creating a CustomRV with negative probability gives a ValueError.
+    """
     with pytest.raises(ValueError, match="pk must be non-negative"):
         CustomRV([1, 2], [0.6, -0.4])
 
 
 def test_custom_rv_probabilities_not_summing_to_one():
+    """
+    Test creating CustomRV with sum of probabilities not 1 gives a ValueError.
+    """
     with pytest.raises(ValueError, match="sum of provided pk is not 1"):
         CustomRV([1, 2, 3], [0.3, 0.3, 0.3])
 
 
 def test_custom_rv_sampling_is_deterministic_with_seed():
+    """
+    Test creating a CustomRV with seed is deterministic.
+    """
     rv1 = CustomRV([10, 20], [0.5, 0.5], seed=123)
     rv2 = CustomRV([10, 20], [0.5, 0.5], seed=123)
 
@@ -107,28 +128,37 @@ def test_custom_rv_sampling_is_deterministic_with_seed():
     np.testing.assert_array_equal(samples1, samples2)
 
 
-def test_custom_rv_sampling_with_prob_1():
+def test_custom_rv_with_prob_1():
+    """
+    Test calculations for CustomRV with probability 1 outcome.
+    """
     rv = CustomRV([10, 20], [0.0, 1.0], seed=42)
-
-    samples = rv.rvs(size=10)
 
     assert rv.mean() == 20
     assert rv.var() == 0
     assert rv.ppf(0.5) == 20
     assert rv.ppf(0.9) == 20
+    samples = rv.rvs(size=10)
     np.testing.assert_array_equal(samples, np.full(10, 20))
 
 
-def test_custom_rv_sampling_mean():
+def test_custom_rv_with_positive_probs():
+    """
+    Test calculations for CustomRV with positive probabilities
+    """
     rv = CustomRV([10, 20], [0.5, 0.5], seed=42)
 
     assert rv.mean() == 15
+    assert rv.var() == 25
     assert rv.ppf(0.49) == 10
     assert rv.ppf(0.5) == 10
     assert rv.ppf(0.51) == 20
 
 
 def test_discrete_rv_reset_rng():
+    """
+    Test resetting RNG of a DiscreteRV.
+    """
     distribution = poisson(mu=5)
     rv = DiscreteRV(distribution, seed=42)
     samples = rv.rvs(size=5)
@@ -166,18 +196,27 @@ def rv_factory(request):
 
 
 def test_equality(rv_factory):
+    """
+    Test equality between the same DiscreteRVs.
+    """
     rv1 = rv_factory(seed=42)
     rv2 = rv_factory(seed=42)
     assert rv1 == rv2
 
 
 def test_seed_inequality(rv_factory):
+    """
+    Test inequality between DiscreteRV with different seeds.
+    """
     rv1 = rv_factory(seed=42)
     rv2 = rv_factory(seed=43)
     assert rv1 != rv2
 
 
 def test_rng_state_inequality(rv_factory):
+    """
+    Test inequality between DiscreteRV with different RNG states.
+    """
     rv1 = rv_factory(seed=42)
     rv2 = rv_factory(seed=42)
 
@@ -194,25 +233,37 @@ def test_rng_state_inequality(rv_factory):
     assert rv1 == rv2
 
 
-def test_same_frozen_poisson_same_params():
+def test_same_dist_poisson_same_params():
+    """
+    Test same_distribution in case of equality.
+    """
     rv1 = poisson(mu=5)
     rv2 = poisson(mu=5)
     assert DiscreteRV.same_distribution(rv1, rv2)
 
 
-def test_same_frozen_poisson_different_params():
+def test_same_dist_poisson_different_param():
+    """
+    Test same_distribution in case of different parameter.
+    """
     rv1 = poisson(mu=5)
     rv2 = poisson(mu=6)
     assert not DiscreteRV.same_distribution(rv1, rv2)
 
 
-def test_same_frozen_different_distributions():
+def test_same_dist_different_distributions():
+    """
+    Test same_distribution for different distributions types.
+    """
     rv1 = poisson(mu=5)
     rv2 = rv_discrete(values=([0, 10], [0.5, 0.5]))  # same mean
     assert not DiscreteRV.same_distribution(rv1, rv2)
 
 
-def test_same_rv_sample_equal():
+def test_same_dist_same_custom_rv():
+    """
+    Test same_distribution for equal custom rv_discrete's.
+    """
     xk = [0, 3]
     pk = [0.5, 0.5]
     rv1 = rv_discrete(values=(xk, pk))
@@ -220,19 +271,51 @@ def test_same_rv_sample_equal():
     assert DiscreteRV.same_distribution(rv1, rv2)
 
 
-def test_same_rv_sample_different_support():
+def test_same_dist_custom_rv_different_support():
+    """
+    Test same_distribution for rv_discrete's with different support.
+    """
     rv1 = rv_discrete(values=([0, 3], [0.5, 0.5]))
     rv2 = rv_discrete(values=([0, 4], [0.5, 0.5]))
     assert not DiscreteRV.same_distribution(rv1, rv2)
 
 
-def test_same_rv_sample_different_probabilities():
+def test_same_dist_custom_rv_different_probabilities():
+    """
+    Test same_distribution for rv_discrete's with different probabilities.
+    """
     rv1 = rv_discrete(values=([0, 3], [0.5, 0.5]))
     rv2 = rv_discrete(values=([0, 3], [0.6, 0.4]))
     assert not DiscreteRV.same_distribution(rv1, rv2)
 
 
 def test_mixed_rv_frozen_and_sample_not_equal():
-    rv1 = poisson(mu=5)
-    rv2 = rv_discrete(values=([0, 10], [0.5, 0.5]))  # same mean
+    """
+    Test same_distribution for different distributions types.
+    """
+    rv1 = poisson(mu=5)  # rv_frozen
+    rv2 = rv_discrete(values=([0, 10], [0.5, 0.5]))  # rv_sample (same mean)
     assert not DiscreteRV.same_distribution(rv1, rv2)
+
+
+def test_discrete_rv_copy(rv_factory):
+    """
+    Test that copying a DiscreteRV creates a deep copy.
+    """
+    rv = rv_factory(seed=42)
+
+    rv_copy = rv.copy()
+    assert rv == rv_copy
+
+    # Advance rv's RNG and check they are different
+    rv.rvs(size=5)
+    assert rv != rv_copy
+
+    # A new copy of rv should be equal again
+    new_rv_copy = rv.copy()
+    assert rv == new_rv_copy
+
+    # Resetting RNG of rv should ensure it is equal to rv_copy
+    rv.reset_rng()
+    assert rv == rv_copy
+    assert rv != new_rv_copy

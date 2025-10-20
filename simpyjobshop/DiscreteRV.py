@@ -117,14 +117,16 @@ class DiscreteRV:
 
     def copy(self) -> "DiscreteRV":
         """
-        Creates a (deep)copy of the object.
+        Creates a deep copy of the random variable, including its RNG state.
 
         Returns
         -------
         DiscreteRV
             A copy of the random variable.
         """
-        return DiscreteRV(self.distribution, self.seed)
+        copy_rv = DiscreteRV(self.distribution, self.seed)
+        copy_rv.rng.bit_generator.state = self.rng.bit_generator.state
+        return copy_rv
 
     def rvs(self, size: int = 1) -> np.ndarray:
         """
