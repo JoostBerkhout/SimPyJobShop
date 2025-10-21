@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from scipy.stats import poisson, rv_discrete
+from scipy.stats import binom, poisson, rv_discrete
 
 from simpyjobshop.DiscreteRV import (
     CustomRV,
@@ -233,16 +233,42 @@ def test_rng_state_inequality(rv_factory):
     assert rv1 == rv2
 
 
-def test_same_dist_poisson_same_params():
+def test_same_distribution_poisson_equal():
     """
     Test same_distribution in case of equality.
     """
-    rv1 = poisson(mu=5)
-    rv2 = poisson(mu=5)
+    rv1 = poisson(mu=5, loc=1)
+    rv2 = poisson(mu=5, loc=1)
+    assert DiscreteRV.same_distribution(rv1, rv2)
+
+    # RNG state can be different
+    rv1.rvs()
     assert DiscreteRV.same_distribution(rv1, rv2)
 
 
-def test_same_dist_poisson_different_param():
+def test_same_distribution_raises_on_positional_args():
+    """
+    same_distribution should raise ValueError if either distribution
+    was constructed using positional arguments instead of keywords.
+    """
+    rv1 = poisson(5)
+    rv2 = poisson(mu=5)
+
+    with pytest.raises(ValueError, match="keyword arguments only"):
+        DiscreteRV.same_distribution(rv1, rv2)
+
+    # And vice versa
+    with pytest.raises(ValueError, match="keyword arguments only"):
+        DiscreteRV.same_distribution(rv2, rv1)
+
+    # Also test when both have positional args
+    rv1 = binom(10, 0.5)
+    rv2 = binom(10, 0.5)
+    with pytest.raises(ValueError):
+        DiscreteRV.same_distribution(rv1, rv2)
+
+
+def test_same_distribution_poisson_different_param():
     """
     Test same_distribution in case of different parameter.
     """
@@ -250,17 +276,33 @@ def test_same_dist_poisson_different_param():
     rv2 = poisson(mu=6)
     assert not DiscreteRV.same_distribution(rv1, rv2)
 
-
-def test_same_dist_different_distributions():
-    """
-    Test same_distribution for different distributions types.
-    """
-    rv1 = poisson(mu=5)
-    rv2 = rv_discrete(values=([0, 10], [0.5, 0.5]))  # same mean
+    # Now same mean but different locations
+    rv1 = poisson(mu=5, loc=1)
+    rv2 = poisson(mu=5, loc=2)
     assert not DiscreteRV.same_distribution(rv1, rv2)
 
 
-def test_same_dist_same_custom_rv():
+def test_same_distribution_different_distributions():
+    """
+    Test same_distribution for different distributions types.
+    """
+    # Two different rv_frozen distributions
+    rv1 = poisson(mu=5)
+    rv2 = binom(n=10, p=0.5)
+    assert not DiscreteRV.same_distribution(rv1, rv2)
+
+    # Two different rv_sample distributions
+    rv1 = rv_discrete(values=([0, 10], [0.5, 0.5]))
+    rv2 = rv_discrete(values=([4, 6], [0.5, 0.5]))
+    assert not DiscreteRV.same_distribution(rv1, rv2)
+
+    # rv_frozen and rv_sample distributions, resp.
+    rv1 = poisson(mu=5)  # rv_frozen
+    rv2 = rv_discrete(values=([0, 10], [0.5, 0.5]))  # rv_sample (same mean)
+    assert not DiscreteRV.same_distribution(rv1, rv2)
+
+
+def test_same_distribution_same_custom_rv():
     """
     Test same_distribution for equal custom rv_discrete's.
     """
@@ -271,7 +313,7 @@ def test_same_dist_same_custom_rv():
     assert DiscreteRV.same_distribution(rv1, rv2)
 
 
-def test_same_dist_custom_rv_different_support():
+def test_same_distribution_custom_rv_different_support():
     """
     Test same_distribution for rv_discrete's with different support.
     """
@@ -280,21 +322,12 @@ def test_same_dist_custom_rv_different_support():
     assert not DiscreteRV.same_distribution(rv1, rv2)
 
 
-def test_same_dist_custom_rv_different_probabilities():
+def test_same_distribution_custom_rv_different_probabilities():
     """
     Test same_distribution for rv_discrete's with different probabilities.
     """
     rv1 = rv_discrete(values=([0, 3], [0.5, 0.5]))
     rv2 = rv_discrete(values=([0, 3], [0.6, 0.4]))
-    assert not DiscreteRV.same_distribution(rv1, rv2)
-
-
-def test_mixed_rv_frozen_and_sample_not_equal():
-    """
-    Test same_distribution for different distributions types.
-    """
-    rv1 = poisson(mu=5)  # rv_frozen
-    rv2 = rv_discrete(values=([0, 10], [0.5, 0.5]))  # rv_sample (same mean)
     assert not DiscreteRV.same_distribution(rv1, rv2)
 
 

@@ -75,42 +75,53 @@ class DiscreteRV:
     @staticmethod
     def same_distribution(rv1: rv_discrete, rv2: rv_discrete) -> bool:
         """
-        Compare two scipy.stats distributions for equality.
+        Compare two SciPy discrete random variables for equality.
 
-        TODO: Perhaps there is a cleaner way for this method, if this method
-            is needed at all. It is now only used in __eq__() which is used
-            in turn in tests. So perhaps it can be removed.
+        This checks whether both distributions are of the same type and
+        have identical parameter values or support.
 
         Parameters
         ----------
         rv1, rv2 : rv_discrete
-            The two distributions to compare.
+            The two distributions to compare. Each may be either:
+            - A frozen SciPy distribution, e.g. `scipy.stats.poisson(mu=5)`, or
+            - A custom one via `rv_discrete(values=(xk, pk))`.
 
         Returns
         -------
         bool
-            True if both are the same distribution (same type + parameters).
+            True if both are of the same family with identical parameters.
+
+        Raises
+        ------
+        ValueError
+            If either distribution was constructed with positional args
+            (e.g., `poisson(5)` instead of `poisson(mu=5)`).
 
         Notes
         -----
-        - Parameters are compared with numerical tolerance via ``np.allclose``.
-        TODO: Refine note and test for it! Maybe just use np.array_equal?
+        - RNG state differences do not affect equality.
+        - Only keyword-based initialization for frozen distributions allowed.
+        - For `rv_discrete(values=(xk, pk))`, equality requires both `xk` and
+        `pk` arrays to match exactly (no numerical tolerance).
         """
 
         # Case 1: both are frozen scipy distributions
         if isinstance(rv1, rv_frozen) and isinstance(rv2, rv_frozen):
-            return (
-                rv1.dist.name == rv2.dist.name
-                and np.allclose(rv1.args, rv2.args)  # allow float tolerance
-                and rv1.kwds == rv2.kwds
-            )
+            if len(rv1.args) > 0 or len(rv2.args) > 0:
+                raise ValueError(
+                    "same_distribution() requires distributions constructed "
+                    "with keyword arguments only. For example, poisson(mu=5) "
+                    "instead of poisson(5)."
+                )
+            return rv1.dist.name == rv2.dist.name and rv1.kwds == rv2.kwds
 
         # Case 2: both are rv_sample (from rv_discrete(values=(xk, pk)))
         if isinstance(rv1, rv_sample) and isinstance(rv2, rv_sample):
             return (
                 rv1.name == rv2.name
                 and np.array_equal(rv1.xk, rv2.xk)
-                and np.allclose(rv1.pk, rv2.pk)  # allow float tolerance
+                and np.array_equal(rv1.pk, rv2.pk)
             )
 
         return False
