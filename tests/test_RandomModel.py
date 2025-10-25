@@ -192,3 +192,139 @@ def test_split_params_with_empty_function_signature():
     constants, rvs = split_params(f)
     assert constants == {}
     assert rvs == {}
+
+
+def create_random_model_with_all_entities():
+    """
+    Creates a RandomModel with all entities and constraints.
+    """
+    rand_model = RandomModel()
+
+    # Add a random job with random attributes
+    job_attrs = ["weight", "release_date", "due_date", "deadline"]
+    dists = {
+        name: CustomRV([idx, idx + 2], [0.5, 0.5])
+        for idx, name in enumerate(job_attrs)
+    }
+    rand_job = rand_model.add_job(**dists, name="job")
+    job = rand_job.entity
+
+    # Add non-random entities and constraints
+    machine1, machine2 = [rand_model.add_machine() for _ in range(2)]
+    task1, task2 = [rand_model.add_task(job=job) for _ in range(2)]
+
+    mode1 = rand_model.add_mode(task1, machine1, 1)
+    mode2 = rand_model.add_mode(task2, machine2, 2)
+
+    rand_model.add_start_before_start(task1, task2)
+    rand_model.add_start_before_end(task1, task2)
+    rand_model.add_end_before_end(task1, task2)
+    rand_model.add_end_before_start(task1, task2)
+    rand_model.add_identical_resources(task2, task1)
+    rand_model.add_different_resources(task2, task1)
+    rand_model.add_consecutive(task2, task1)
+    rand_model.add_same_sequence(machine1, machine2, [task1], [task2])
+    rand_model.add_setup_time(machine1, task1, task2, 3)
+    rand_model.add_setup_time(machine2, task1, task2, 4)
+    rand_model.add_mode_dependency(mode1, [mode2])
+    rand_model.add_select_all_or_none([task1, task2], task1)
+    rand_model.add_select_at_least_one([task1, task2])
+    rand_model.add_select_exactly_one([task1, task2])
+
+    rand_model.set_objective(weight_total_flow_time=1)
+
+    return rand_model, job, machine1, machine2, task1, task2
+
+
+def test_eq():
+    """
+    Tests the equality method of RandomModel.
+    """
+    rand_model1, job1, machine1_1, machine2_1, task1_1, task2_1 = (
+        create_random_model_with_all_entities()
+    )
+    rand_model2, job2, machine1_2, machine2_2, task1_2, task2_2 = (
+        create_random_model_with_all_entities()
+    )
+    assert rand_model1 == rand_model2
+
+    # Test changing random data
+    rand_model2.set_random_data()
+    assert rand_model1 != rand_model2
+    rand_model1.set_random_data()
+    assert rand_model1 == rand_model2
+
+    # Test adding new entities
+    rand_model2.add_job()
+    assert rand_model1 != rand_model2
+    rand_model1.add_job()
+    assert rand_model1 == rand_model2
+
+    rand_model2.add_machine()
+    assert rand_model1 != rand_model2
+    rand_model1.add_machine()
+    assert rand_model1 == rand_model2
+
+    rand_model2.add_task(job=job2)
+    assert rand_model1 != rand_model2
+    rand_model1.add_task(job=job1)
+    assert rand_model1 == rand_model2
+
+    rand_model2.add_mode(task1_2, machine2_2, 10)
+    assert rand_model1 != rand_model2
+    rand_model1.add_mode(task1_1, machine2_1, 10)
+    assert rand_model1 == rand_model2
+
+    # Test changing some constraints
+    rand_model2.add_start_before_start(task2_2, task1_2)
+    assert rand_model1 != rand_model2
+    rand_model1.add_start_before_start(task2_1, task1_1)
+    assert rand_model1 == rand_model2
+
+    rand_model2.add_end_before_end(task2_2, task1_2)
+    assert rand_model1 != rand_model2
+    rand_model1.add_end_before_end(task2_1, task1_1)
+    assert rand_model1 == rand_model2
+
+    # Test changing objective
+    rand_model2.set_objective(weight_total_flow_time=2)
+    assert rand_model1 != rand_model2
+    rand_model1.set_objective(weight_total_flow_time=2)
+    assert rand_model1 == rand_model2
+
+
+def test_copy():
+    """
+    Tests the (deep) copy method of RandomModel.
+    """
+    rand_model, job, machine1, machine2, task1, task2 = (
+        create_random_model_with_all_entities()
+    )
+
+    # Copy the model
+    copy_rand_model = rand_model.copy()
+    assert rand_model == copy_rand_model
+
+    # Change the copy, they should not be equal anymore
+    copy_rand_model.set_random_data()
+    assert rand_model != copy_rand_model
+
+    # But a new copy of the modified copy should be equal
+    copy_of_copy_rand_model = copy_rand_model.copy()
+    assert copy_rand_model == copy_of_copy_rand_model
+
+    # Change the original similarly, they should be equal again
+    rand_model.set_random_data()
+    assert rand_model == copy_rand_model
+
+    # Add new entities to the copy, they should not be equal anymore
+    copy_rand_model.add_job()
+    assert rand_model != copy_rand_model
+
+    # Again, a new copy of the modified copy should be equal
+    copy_of_copy_rand_model = copy_rand_model.copy()
+    assert copy_rand_model == copy_of_copy_rand_model
+
+    # Add the same entities to the original, they should be equal again
+    rand_model.add_job()
+    assert rand_model == copy_rand_model
