@@ -15,6 +15,8 @@ class DiscreteRV:
     ----------
     distribution : rv_discrete
         A discrete random variable distribution from scipy.stats.
+    seed : int
+        The seed used to initialize the random number generator.
     rng : np.random.Generator
         A dedicated random number generator for reproducibility.
     """

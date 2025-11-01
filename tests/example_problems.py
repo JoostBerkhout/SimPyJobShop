@@ -9,8 +9,7 @@ def one_machine_with_setup(
     """
 
     rand_model = RandomModel()
-    rand_job = rand_model.add_job()
-    job = rand_job.entity
+    job = rand_model.add_job()
     machine = rand_model.add_machine()
     tasks = [rand_model.add_task(job=job) for _ in range(2)]
     rand_model.add_mode(tasks[0], machine, dur_task1)
@@ -28,8 +27,7 @@ def two_machines_with_setup(
     """
 
     rand_model = RandomModel()
-    rand_job = rand_model.add_job()
-    job = rand_job.entity
+    job = rand_model.add_job()
     machines = [rand_model.add_machine() for _ in range(2)]
     tasks = [rand_model.add_task(job=job) for _ in range(2)]
     rand_model.add_mode(tasks[0], machines[0], dur_task1)

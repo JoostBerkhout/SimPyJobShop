@@ -281,8 +281,7 @@ def base_model():
     rand_model = RandomModel()
 
     rv_due_date = CustomRV([0, 3], [0.5, 0.5])
-    rand_job = rand_model.add_job(due_date=rv_due_date)
-    job = rand_job.entity  # with due date set to 1
+    job = rand_model.add_job(due_date=rv_due_date)  # with due date set to 1
     machine = rand_model.add_machine()
     tasks = [rand_model.add_task(job=job) for _ in range(2)]
 

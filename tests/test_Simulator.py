@@ -13,7 +13,7 @@ def simple_random_model_with_job() -> RandomModel:
     rand_model = RandomModel()
     rv_due_date = CustomRV([0, 1], [0.5, 0.5])
     job = rand_model.add_job(due_date=rv_due_date)
-    task = rand_model.add_task(job.entity)
+    task = rand_model.add_task(job)
     machine = rand_model.add_machine()
     rand_model.add_mode(task=task, resources=machine, duration=1)
     rand_model.set_objective(weight_total_tardiness=1)

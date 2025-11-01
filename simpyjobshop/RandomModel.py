@@ -1,66 +1,47 @@
 import inspect
-from typing import Any, Callable, Dict, Iterable, Tuple
+from collections.abc import Iterable
+from functools import wraps
+from typing import Any, Callable, Dict, Sequence, TypeVar
 
 from pyjobshop import (
     MAX_VALUE,
+    Job,
     Machine,
+    Mode,
     Model,
     NonRenewable,
     Renewable,
     Result,
     Solution,
+    Task,
+)
+from pyjobshop.ProblemData import (
+    EndBeforeEnd,
+    EndBeforeStart,
+    Resource,
+    SetupTime,
+    StartBeforeEnd,
+    StartBeforeStart,
 )
 from simpyjobshop import solve
 from simpyjobshop.DiscreteRV import DiscreteRV
-from simpyjobshop.RandomEntity import (
-    RandomEntity,
-    RandomJob,
-    RandomSetupTime,
-    RandomTask,
-)
+from simpyjobshop.RandomParams import RandomParams
+
+T = TypeVar("T")  # Represents a PyJobShop object type
+S = TypeVar("S")  # Generic type: input type must match output type
 
 
 class RandomModel(Model):
     """
     Extension of PyJobShop Model to support random job, task, and setup times.
 
-    TODO: See discussion below:
-
-    Perhaps just keep track of
-
-    self._random_entities: list[RandomEntity] = []
-
-    which can contain RandomJob, RandomTask, etc.
-    Then, similarly as Leon, we can introduce:
-
-    self._rand_entity_id_to_idx: Dict[int, RandomEntity]
-
-    which allows us to find a random entity.
-    Then each set method can specify what entities need to be considered.
-    For example,
-
-    def set_mean_data(self, random_entities: list[RandomEntity]):
-        for random_entity in random_entities:
-            random_entity_idx = self._rand_entity_id_to_idx[random_entity]
-            self._random_entities[random_entity_idx].set_mean_values()
-
-    But note that will set all the random attributes of the RandomEntity to
-    the same value. Perhaps we only want to do that for certain values? How
-    do you deal with that? It seems that the concept of RandomEntity needs
-    to be used on a more detail level:
-
-    "Any attribute can be a RandomAttribute"
-
-    Perhaps if we assume that attributes of classes can be random, we can use
-    that in a generic way.
-
+    TODO: Maybe use the same names as PyJobShop originally: easy to use but
+        perhaps confusing.
     """
 
     def __init__(self):
         super().__init__()
-        self._random_jobs: list[RandomJob] = []
-        self._random_tasks: list[RandomTask] = []
-        self._random_setup_times: list[RandomSetupTime] = []
+        self._random_params = RandomParams()
 
     def __eq__(self, other: object) -> bool:
         """
@@ -68,94 +49,32 @@ class RandomModel(Model):
         """
         if not isinstance(other, RandomModel):
             raise TypeError(f"Cannot compare RandomModel with {type(other)}.")
-        if self._random_jobs != other._random_jobs:
+        if not self._pyjobshop_entities_equal(other):
             return False
-        if self._random_tasks != other._random_tasks:
-            return False
-        if self._random_setup_times != other._random_setup_times:
-            return False
-        if self.jobs != other.jobs:
-            return False
-        if self.resources != other.resources:
-            return False
-        if self.tasks != other.tasks:
-            return False
-        if self.modes != other.modes:
-            return False
-        if self.constraints != other.constraints:
-            return False
-        if self.objective != other.objective:
+        if not self._random_params_equal(other):
             return False
         return True
-
-    @property
-    def all_random_entities(self) -> Iterable[RandomEntity]:
-        """
-        Returns an iterable of all random entities in the model.
-        """
-        return (
-            self._random_jobs  # type: ignore[operator]
-            + self._random_tasks  # type: ignore[operator]
-            + self._random_setup_times  # type: ignore[operator]
-        )
 
     def copy(self) -> "RandomModel":
         """
         Returns a deep copy of the RandomModel.
+
+        TODO: Add all random parameters copying. And can DRY be removed?
         """
 
-        # TODO:
-        #   The code from Model.from_data() shows how to add (and thus copy)
-        #   all constant attributes. It is now used below in a testing section.
-        #   Why do we need this copy function? It is mainly used for simulation
-        #   purposes, where we want to create multiple instances of the same
-        #   random model. So perhaps we can set random states instead of
-        #   copying the model, so that all simulations use the same similar
-        #   model. But this rules out parallel simulations...
-        #   Is there a way of copying the constant without DRY?
-
         new_model = RandomModel()
+        new_params = new_model._random_params
 
-        for rand_job in self._random_jobs:
-            # Recreate the random job
-            dists = rand_job.distributions
-            copy_dists = {k: v.copy() for k, v in dists.items()}
-            constants = rand_job.constants
-            new_rand_job = new_model.add_job(**constants, **copy_dists)  # type: ignore[arg-type]
-
-            # Copy over the current job attributes
-            job = rand_job.entity
-            new_job = new_rand_job.entity
-            for attr in copy_dists.keys():
-                _attr = "_" + attr
-                attr_val = getattr(job, _attr)
-                setattr(new_job, _attr, attr_val)
-
-        # TODO: Implement copy of other random entities
-
-        # for rand_task in self.task_to_rand_task.values():
-        #     job_idx = rand_task.entity.job
-        #     rand_job = None
-        #     if job_idx is not None:
-        #         job = new_model.jobs[job_idx]
-        #         rand_job = new_model.job_to_rand_job[id(job)]
-        #     _rand_task = new_model.add_task(
-        #         duration=rand_task.distributions["duration"].copy(),
-        #         rand_job=rand_job,
-        #         )
-        #     _rand_task.entity.duration = rand_task.entity.duration
-        #
-        # for t1_idx, t2_idx in self.setup_times.keys():
-        #     rand_task1 = new_model.task_to_rand_task[t1_idx]
-        #     rand_task2 = new_model.task_to_rand_task[t2_idx]
-        #     dist = self.rand_setup_times.distributions[t1_idx, t2_idx]
-        #     new_model.add_setup_time(rand_task1, rand_task2, dist.copy())
-
-        # FOR TESTING
-        # ===========
-
-        # TODO: If this is the route -> remove entities below if they become
-        #   random. Also, I do not like the DRY.
+        for job in self.jobs:
+            new_job = new_model.add_job(
+                job.weight,
+                job.release_date,
+                job.deadline,
+                job.due_date,
+                name=job.name,
+            )
+            copy_params_rvs = self._random_params.copy_params_rvs(job)
+            new_params.add_params_rvs(new_job, copy_params_rvs)
 
         for resource in self.resources:
             if isinstance(resource, Machine):
@@ -180,7 +99,7 @@ class RandomModel(Model):
                 raise ValueError(f"Unknown resource type: {type(resource)}")
 
         for task in self.tasks:
-            new_model.add_task(
+            new_task = new_model.add_task(
                 new_model.jobs[task.job] if task.job is not None else None,
                 task.earliest_start,
                 task.latest_start,
@@ -191,6 +110,9 @@ class RandomModel(Model):
                 task.optional,
                 name=task.name,
             )
+            # TODO: Quite similar as before - can we remove DRY?
+            copy_params_rvs = self._random_params.copy_params_rvs(task)
+            new_params.add_params_rvs(new_task, copy_params_rvs)
 
         for mode in self.modes:
             new_model.add_mode(
@@ -275,57 +197,42 @@ class RandomModel(Model):
             weight_total_setup_time=self.objective.weight_total_setup_time,
         )
 
-        # END TESTING
-        # ===========
-
         return new_model
 
     @staticmethod
-    def split_params(
-        func: Callable, *args: Any, **kwargs: Any
-    ) -> Tuple[Dict[str, int | str], Dict[str, DiscreteRV]]:
+    def _with_means_and_store_rvs(method_name: str):
         """
-        Split a function's arguments into constants and random variables.
-
-        This function binds the provided arguments to a given function's
-        parameters and separates them based on their type. Instances of
-        `DiscreteRV` are stored in `rvs`, the rest in `constants`.
-
-        TODO: Perhaps we want to store any object that inside it has a
-            DiscreteRV, e.g., a list of DiscreteRVs. This for breaks and
-            list of demands, for example.
+        Decorator to call a PyJobShop method (e.g., add_job, add_task) with
+        DiscreteRVs replaced by their means and storing the DiscreteRVs.
 
         Parameters
         ----------
-        func
-            The function whose parameters are to be analyzed.
-        *args
-            Positional arguments passed to the function.
-        **kwargs
-            Keyword arguments passed to the function.
+        method_name : str
+            Name of the PyJobShop/superclass method to call.
 
         Returns
         -------
-        constants
-            Map of parameter names to non-DiscreteRV values.
-        rvs
-            Map of parameter names to DiscreteRV objects.
+        decorator : function
+            Decorator that can be applied to instance methods. The decorated
+            method should have its signature compatible with a PyJobShop method
+            and return a PyJobShop object.
         """
-        sig = inspect.signature(func)
-        bound = sig.bind(*args, **kwargs)
-        bound.apply_defaults()
 
-        constants: Dict[str, int | str] = {}
-        rvs: Dict[str, DiscreteRV] = {}
+        def decorator(fun):
+            @wraps(fun)
+            def wrapper(self, *args, **kwargs):
+                super_instance = super(type(self), self)
+                method = getattr(super_instance, method_name)
+                all_kwargs = self._map_args_to_kwargs(method, *args, **kwargs)
+                return self._call_fun_with_means_and_store_rvs(
+                    method, **all_kwargs
+                )
 
-        for name, value in bound.arguments.items():
-            if isinstance(value, DiscreteRV):
-                rvs[name] = value
-            else:
-                constants[name] = value
+            return wrapper
 
-        return constants, rvs
+        return decorator
 
+    @_with_means_and_store_rvs("add_job")
     def add_job(
         self,
         weight: int | DiscreteRV = 1,
@@ -334,52 +241,189 @@ class RandomModel(Model):
         due_date: int | DiscreteRV | None = None,
         *,
         name: str = "",
-    ) -> RandomJob:
+    ) -> Job:
         """
-        Adds a (random) job to the model. If a random variable is given, the
-        job attribute will be set to its means cast to int initially.
+        Add a job to the model. Any DiscreteRV parameter is initialized with
+        its mean.
         """
-        constants, distributions = self.split_params(
-            self.add_job,
-            weight=weight,
-            release_date=release_date,
-            deadline=deadline,
-            due_date=due_date,
-            name=name,
-        )
-        means_distrs = {k: int(v.mean()) for k, v in distributions.items()}
-        job = super().add_job(**constants, **means_distrs)
-        rand_job = RandomJob(job, distributions, constants)
-        self._random_jobs.append(rand_job)
-        return rand_job
+        pass
 
-    def set_mean_data(self):
+    @_with_means_and_store_rvs("add_task")
+    def add_task(
+        self,
+        job: Job | None = None,
+        earliest_start: int | DiscreteRV = 0,
+        latest_start: int | DiscreteRV = MAX_VALUE,
+        earliest_end: int | DiscreteRV = 0,
+        latest_end: int | DiscreteRV = MAX_VALUE,
+        allow_idle: bool = False,
+        allow_breaks: bool = False,
+        optional: bool = False,
+        *,
+        name: str = "",
+    ) -> Task:
         """
-        Sets all model's random attributes to their int-casted mean values.
+        Adds a task to the model. Any DiscreteRV parameter is initialized with
+        its mean.
+        TODO: Creates possible infeasibilities in simulations? What to do
+            then? Also, it may create a data validation error in PyJobShop
+            if earliest_end > latest_end, for example.
         """
-        for rand_entity in self.all_random_entities:
-            rand_entity.set_mean_values()
+        pass
 
-    def set_quantile_data(self, p: float = 0.5):
+    @_with_means_and_store_rvs("add_machine")
+    def add_machine(
+        self,
+        breaks: list[tuple[int | DiscreteRV, int | DiscreteRV]] | None = None,
+        no_idle: bool = False,
+        *,
+        name: str = "",
+    ) -> Machine:
         """
-        Sets all model's random attributes to their int-casted p-quantiles.
+        Adds a machine to the model. Any DiscreteRV parameter is initialized
+        with its mean.
+        TODO: Perhaps handle nested DiscreteRV in two ways:
+            list[DiscreteRV | int] (for mode.demands) and
+            list[tuple[DiscreteRV | int, DiscreteRV | int]] (for machine
+            breaks). Now it is done via a generic method.
         """
-        for rand_entity in self.all_random_entities:
-            rand_entity.set_quantiles(p)
+        pass
+
+    @_with_means_and_store_rvs("add_mode")
+    def add_mode(
+        self,
+        task: Task,
+        resources: Resource | Sequence[Resource],
+        duration: int | DiscreteRV,
+        demands: int | DiscreteRV | list[int | DiscreteRV] | None = None,
+        *,
+        name: str = "",
+    ) -> Mode:
+        """
+        Adds a processing mode to the model. Any DiscreteRV parameter is
+        initialized with its mean.
+
+        Created on 1-11-2025.
+        """
+        pass
+
+    @_with_means_and_store_rvs("add_renewable")
+    def add_renewable(
+        self,
+        capacity: int | DiscreteRV,
+        breaks: list[tuple[int | DiscreteRV, int | DiscreteRV]] | None = None,
+        *,
+        name: str = "",
+    ) -> Renewable:
+        """
+        Adds a renewable resource to the model. Any DiscreteRV parameter is
+        initialized with its mean.
+        """
+        pass
+
+    @_with_means_and_store_rvs("add_non_renewable")
+    def add_non_renewable(
+        self,
+        capacity: int | DiscreteRV,
+        breaks: list[tuple[int | DiscreteRV, int | DiscreteRV]] | None = None,
+        *,
+        name: str = "",
+    ) -> NonRenewable:
+        """
+        Adds a non-renewable resource to the model. Any DiscreteRV parameter is
+        initialized with its mean.
+        """
+        pass
+
+    @_with_means_and_store_rvs("add_setup_time")
+    def add_setup_time(
+        self,
+        machine: Machine,
+        task1: Task,
+        task2: Task,
+        duration: int | DiscreteRV,
+    ) -> SetupTime:
+        """
+        Adds a setup time constraint between two tasks on a machine. Any
+        DiscreteRV parameter is initialized with its mean.
+        """
+        pass
+
+    @_with_means_and_store_rvs("add_start_before_start")
+    def add_start_before_start(
+        self,
+        task1: Task,
+        task2: Task,
+        delay: int | DiscreteRV = 0,
+    ) -> StartBeforeStart:
+        """
+        Adds a start-before-start constraint between two tasks. Any DiscreteRV
+        parameter is initialized with its mean.
+        """
+        pass
+
+    @_with_means_and_store_rvs("add_start_before_end")
+    def add_start_before_end(
+        self,
+        task1: Task,
+        task2: Task,
+        delay: int | DiscreteRV = 0,
+    ) -> StartBeforeEnd:
+        """
+        Adds a start-before-end constraint between two tasks. Any DiscreteRV
+        parameter is initialized with its mean.
+        """
+        pass
+
+    @_with_means_and_store_rvs("add_end_before_start")
+    def add_end_before_start(
+        self,
+        task1: Task,
+        task2: Task,
+        delay: int | DiscreteRV = 0,
+    ) -> EndBeforeStart:
+        """
+        Adds an end-before-start constraint between two tasks. Any DiscreteRV
+        parameter is initialized with its mean.
+        """
+        pass
+
+    @_with_means_and_store_rvs("add_end_before_end")
+    def add_end_before_end(
+        self,
+        task1: Task,
+        task2: Task,
+        delay: int | DiscreteRV = 0,
+    ) -> EndBeforeEnd:
+        """
+        Adds an end-before-end constraint between two tasks. Any DiscreteRV
+        parameter is initialized with its mean.
+        """
+        pass
 
     def set_random_data(self):
         """
-        Sets all model's random attributes to their random samples.
+        Sets all model's random parameters to their random samples.
         """
-        for rand_entity in self.all_random_entities:
-            rand_entity.set_random_values()
+        self._random_params.set_random_values()
+
+    def set_mean_data(self):
+        """
+        Sets all model's random parameters to their int-casted mean values.
+        """
+        self._random_params.set_mean_values()
+
+    def set_quantile_data(self, p: float = 0.5):
+        """
+        Sets all model's random parameters to their int-casted p-quantiles.
+        """
+        self._random_params.set_quantiles(p)
 
     def reset_rngs(self):
         """
-        Resets all model's random attributes' random number generators.
+        Resets all model's random parameters' random number generators.
         """
-        for rand_entity in self.all_random_entities:
-            rand_entity.reset_rngs()
+        self._random_params.reset_rngs()
 
     def solve(
         self,
@@ -442,3 +486,205 @@ class RandomModel(Model):
             callback,
             **kwargs,
         )
+
+    def _call_fun_with_means_and_store_rvs(
+        self, fun: Callable[..., T], **kwargs
+    ) -> T:
+        """
+        Call a function with kwargs where the rvs are replaced by their means
+        and store the rvs together with a connection to the object that will
+        be returned by the function.
+
+        This function is a generic way of calling PyJobShop Model methods (like
+        add_job, add_task, etc.) while storing any rvs/DiscreteRV arguments in
+        the RandomParams store together with a connection to the PyJobShop
+        object.
+
+        Parameters
+        ----------
+        fun
+            The function called with the (mean) kwargs and returns an object.
+        kwargs
+            Keyword arguments passed to the function.
+        """
+
+        means_kwargs = RandomModel._replace_rvs_with_means(kwargs)
+        obj = fun(**means_kwargs)
+
+        # Flatten the kwargs for uniformity
+        flat_kwargs = self._flatten_iterables_in_kwargs(kwargs)
+        flat_rvs = self._find_rvs_in_kwargs(flat_kwargs)
+
+        # Store flatten rvs with the created object
+        self._random_params.add_params_rvs(obj, flat_rvs)
+
+        return obj
+
+    @staticmethod
+    def _replace_rvs_with_means(obj: Any) -> Any:
+        """
+        Recursively replace all DiscreteRV instances in a nested structure
+        with their integer mean values, returning new dicts, lists, and
+        tuples that reuse the original contained objects.
+
+        This function walks through mappings, sequences, and tuples, replacing
+        any DiscreteRV objects it finds with `int(obj.mean())`. All other
+        objects are left unchanged.
+
+        Parameters
+        ----------
+        obj : Any
+            Input object which may contain DiscreteRV instances nested within
+            lists, tuples, or dictionaries.
+
+        Returns
+        -------
+        Any
+            A new structure of the same type as `obj`, where each DiscreteRV
+            is replaced by its mean value as an integer.
+        """
+        replace = RandomModel._replace_rvs_with_means
+
+        if isinstance(obj, DiscreteRV):
+            return int(obj.mean())
+
+        elif isinstance(obj, dict):
+            return {k: replace(v) for k, v in obj.items()}
+
+        elif isinstance(obj, list):
+            return [replace(x) for x in obj]
+
+        elif isinstance(obj, tuple):
+            return tuple(replace(x) for x in obj)
+
+        return obj
+
+    @staticmethod
+    def _flatten_iterables_in_kwargs(kwargs: dict) -> dict:
+        """
+        Recursively flattens only iterable values in a kwargs dict.
+
+        Returns
+        -------
+        dict
+            Flat mapping of keys like "key[i][j]" -> value
+            Only includes items from iterable values (non-iterable top-level
+            entries are skipped).
+
+        Notes
+        -----
+        - Strings and bytes are treated as atomic (not iterables).
+        - Values are references to the original objects (no copies).
+        - Empty iterables result in no entries.
+        """
+        flat = {}
+
+        def _walk(subobj, path):
+            is_iterable = isinstance(subobj, Iterable)
+            is_no_str = not isinstance(subobj, str)
+            if is_iterable and is_no_str:
+                for idx, item in enumerate(subobj):
+                    _walk(item, f"{path}[{idx}]")
+            else:
+                flat[path] = subobj
+
+        for key, value in kwargs.items():
+            _walk(value, key)
+
+        return flat
+
+    @staticmethod
+    def _set_flatten_kwargs(
+        kwargs: dict[str, Any], flatten_kwargs: dict[str, Any]
+    ):
+        """
+        Sets the values in kwargs in-place according to flatten_kwargs.
+
+        If a key in flatten_kwargs contains indices (like "key[i][j][k]"), it
+        traverses the nested structure in kwargs to set the value at the
+        correct position (so at kwargs[key][i][j][k] for the example).
+        """
+
+        for flat_key, value in flatten_kwargs.items():
+            name, indices = RandomParams.parse_flat_param_name(flat_key)
+            if indices:
+                target = kwargs[name]
+                RandomParams.set_nested_value(target, indices, value)
+            else:
+                kwargs[name] = value
+
+    @staticmethod
+    def _find_rvs_in_kwargs(kwargs: dict[str, Any]) -> Dict[str, DiscreteRV]:
+        """
+        Finds all rvs/DiscreteRV values in kwargs & returns them in a dict.
+
+        Parameters
+        ----------
+        kwargs : dict
+            Keyword arguments to search for DiscreteRV instances.
+
+        Returns
+        -------
+        Dict[str, DiscreteRV]
+            Map from parameter names to DiscreteRVs in kwargs.
+        """
+        return {k: v for k, v in kwargs.items() if isinstance(v, DiscreteRV)}
+
+    @staticmethod
+    def _map_args_to_kwargs(fun: Callable, *args, **kwargs) -> Dict[str, Any]:
+        """
+        Map positional arguments to parameter names of a function and merge
+        with keyword arguments. Returns a single dict representing all
+        arguments passed by the caller (excluding defaults not provided).
+
+        Parameters
+        ----------
+        fun : Callable
+            Function whose signature is used to map positional args.
+        *args
+            Positional arguments to be mapped.
+        **kwargs
+            Keyword arguments to merge with positional arguments.
+
+        Returns
+        -------
+        Dict[str, Any]
+            Dictionary mapping parameter names to values, including kwargs.
+        """
+        sig = inspect.signature(fun)
+        bound = sig.bind_partial(*args, **kwargs)
+        bound.apply_defaults()  # Perhaps optional depending on use case
+        return bound.arguments
+
+    def _pyjobshop_entities_equal(self, other: "RandomModel") -> bool:
+        """
+        Returns True if all PyJobShop entities are equal, False else.
+        """
+        if self.jobs != other.jobs:
+            return False
+        if self.resources != other.resources:
+            return False
+        if self.tasks != other.tasks:
+            return False
+        if self.modes != other.modes:
+            return False
+        if self.constraints != other.constraints:
+            return False
+        if self.objective != other.objective:
+            return False
+        return True
+
+    def _random_params_equal(self, other: "RandomModel") -> bool:
+        """
+        Returns True if all RandomParams are equal, False else.
+        """
+        for entity_attr in ["jobs", "tasks"]:  # TODO: Add more when available
+            entities1 = getattr(self, entity_attr)
+            entities2 = getattr(other, entity_attr)
+            for entity1, entity2 in zip(entities1, entities2, strict=False):
+                rvs1 = self._random_params.get_params_rvs(entity1)
+                rvs2 = other._random_params.get_params_rvs(entity2)
+                if rvs1 != rvs2:
+                    return False
+
+        return True
