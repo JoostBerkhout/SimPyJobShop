@@ -1,292 +1,242 @@
-from pyjobshop import MAX_VALUE, Job, Machine, Mode, Renewable, SetupTime, Task
+from collections import defaultdict
+
+from pyjobshop import (
+    MAX_VALUE,
+    EndBeforeEnd,
+    EndBeforeStart,
+    Job,
+    Machine,
+    Mode,
+    NonRenewable,
+    Renewable,
+    SetupTime,
+    StartBeforeEnd,
+    StartBeforeStart,
+    Task,
+)
 from simpyjobshop.DiscreteRV import CustomRV
 from simpyjobshop.RandomModel import RandomModel
+from simpyjobshop.RandomParams import RandomParams
 
 
-def simple_random_model_with_job():
+def full_random_model() -> (
+    tuple[RandomModel, dict[str, object], dict[str, dict[str, int]]]
+):
     """
-    Simple model with 1 job with random parameters.
-    """
-
-    rand_model = RandomModel()
-    job_params = ["weight", "release_date", "due_date", "deadline"]
-    dists = {
-        name: CustomRV([idx, idx + 2], [0.5, 0.5])
-        for idx, name in enumerate(job_params)
-    }
-    job = rand_model.add_job(**dists, name="job")
-    return rand_model, job
-
-
-def test_add_job_parameters():
-    """
-    Tests that adding a job to the rand_model correctly sets the parameters.
-    """
-
-    rand_model, job = simple_random_model_with_job()
-
-    # Check that the job parameters are initialized to their mean values
-    assert job.weight == 1
-    assert job.release_date == 2
-    assert job.due_date == 3
-    assert job.deadline == 4
-
-    # Check that the distributions are correctly stored in the RandomJob
-    job_params = ["weight", "release_date", "due_date", "deadline"]
-    dists = {
-        name: CustomRV([idx, idx + 2], [0.5, 0.5])
-        for idx, name in enumerate(job_params)
-    }
-    param_rvs_job = rand_model._random_params.get_params_rvs(job)
-    assert param_rvs_job == dists
-
-
-def test_set_1_quantile():
-    """
-    Test set_quantile_data(1) for simple_random_model_with_job().
-    """
-    rand_model, job = simple_random_model_with_job()
-    rand_model.set_quantile_data(1)
-
-    # Check that the job parameters are correctly set
-    assert job.weight == 2
-    assert job.release_date == 3
-    assert job.due_date == 4
-    assert job.deadline == 5
-
-
-def test_set_small_quantile():
-    """
-    Test set_quantile_data(p) with p small for simple_random_model_with_job().
-    """
-    rand_model, job = simple_random_model_with_job()
-    rand_model.set_quantile_data(0)  # sets parameters to their min values - 1
-
-    # Check that the job parameters are correctly set
-    assert job.weight == -1
-    assert job.release_date == 0
-    assert job.due_date == 1
-    assert job.deadline == 2
-
-    # Check that the job parameters are correctly set for p=0.01
-    rand_model.set_quantile_data(0.01)  # sets parameters to their min values
-    assert job.weight == 0
-    assert job.release_date == 1
-    assert job.due_date == 2
-    assert job.deadline == 3
-
-
-def test_set_mean():
-    """
-    Test set_mean() for simple_random_model_with_job().
-    """
-    rand_model, job = simple_random_model_with_job()
-    rand_model.set_random_data()  # set default means to some random data
-    rand_model.set_mean_data()
-
-    # Check that the job parameters are correctly set
-    assert job.weight == 1
-    assert job.release_date == 2
-    assert job.due_date == 3
-    assert job.deadline == 4
-
-
-def test_set_random_data():
-    """
-    Tests solve() with random data multiple times.
-    """
-
-    # Determine expected samples for job parameters
-    job_params = ["weight", "release_date", "due_date", "deadline"]
-    dists = {
-        name: CustomRV([idx, idx + 2], [0.5, 0.5])
-        for idx, name in enumerate(job_params)
-    }
-    expected_samples = {name: rv.rvs(5) for name, rv in dists.items()}
-
-    rand_model, job = simple_random_model_with_job()
-    for idx in range(5):
-        rand_model.set_random_data()
-        assert job.weight == expected_samples["weight"][idx]
-        assert job.release_date == expected_samples["release_date"][idx]
-        assert job.due_date == expected_samples["due_date"][idx]
-        assert job.deadline == expected_samples["deadline"][idx]
-
-
-def test_reset_rngs():
-    """
-    Tests reset_rngs() for simple_random_model_with_job().
-    """
-
-    # Set independent distributions for testing
-    job_params = ["weight", "release_date", "due_date", "deadline"]
-    dists = {
-        name: CustomRV([idx, idx + 2], [0.5, 0.5])
-        for idx, name in enumerate(job_params)
-    }
-
-    rand_model, job = simple_random_model_with_job()
-    param_rvs_job = rand_model._random_params.get_params_rvs(job)
-    assert param_rvs_job == dists
-
-    rand_model.set_random_data()
-    assert param_rvs_job != dists
-
-    rand_model.reset_rngs()
-    assert param_rvs_job == dists
-
-
-# TODO: Also add the above test for other entities that can be random.
-
-
-def create_random_model_with_all_entities():
-    """
-    Creates a RandomModel with all entities and constraints.
-
-    TODO: Make sure all entities have random params (if allowed).
+    Creates a RandomModel with all possible random parameters.
     """
     rand_model = RandomModel()
 
-    # Add a random job with random parameters
-    job_params = ["weight", "release_date", "due_date", "deadline"]
-    dists = {
-        name: CustomRV([idx, idx + 2], [0.5, 0.5])
-        for idx, name in enumerate(job_params)
-    }
-    job = rand_model.add_job(**dists, name="job")
+    count_rvs = 0
+    means: dict[str, dict[str, int]] = defaultdict(dict)
 
-    # Add non-random entities and constraints
-    machine1, machine2 = [rand_model.add_machine() for _ in range(2)]
-    task1, task2 = [rand_model.add_task(job=job) for _ in range(2)]
+    def make_rv(obj_name: str, attr_name: str) -> CustomRV:
+        """
+        Create a CustomRV with unique means.
+        """
+        nonlocal count_rvs
+        count_rvs += 1
+        means[obj_name][attr_name] = count_rvs
+        return CustomRV([count_rvs - 1, count_rvs + 1], [0.5, 0.5])
 
-    mode1 = rand_model.add_mode(task1, machine1, 1)
-    mode2 = rand_model.add_mode(task2, machine2, 2)
-
-    rand_model.add_start_before_start(task1, task2)
-    rand_model.add_start_before_end(task1, task2)
-    rand_model.add_end_before_end(task1, task2)
-    rand_model.add_end_before_start(task1, task2)
-    rand_model.add_identical_resources(task2, task1)
-    rand_model.add_different_resources(task2, task1)
-    rand_model.add_consecutive(task2, task1)
-    rand_model.add_same_sequence(machine1, machine2, [task1], [task2])
-    rand_model.add_setup_time(machine1, task1, task2, 3)
-    rand_model.add_setup_time(machine2, task1, task2, 4)
-    rand_model.add_mode_dependency(mode1, [mode2])
-    rand_model.add_select_all_or_none([task1, task2], task1)
-    rand_model.add_select_at_least_one([task1, task2])
-    rand_model.add_select_exactly_one([task1, task2])
-
-    rand_model.set_objective(weight_total_flow_time=1)
-
-    return rand_model, job, machine1, machine2, task1, task2
-
-
-def test_random_machines():
-    """
-    Tests machines with random breaks.
-    TODO: This is for some first testing of random machines. Should be
-        generalized and expanded.
-    """
-    rand_model, job, machine1, machine2, task1, task2 = (
-        create_random_model_with_all_entities()
+    job = rand_model.add_job(
+        weight=make_rv("job", "weight"),
+        release_date=make_rv("job", "release_date"),
+        due_date=make_rv("job", "due_date"),
+        deadline=make_rv("job", "deadline"),
     )
 
-    # Add a random machine with random breaks
-    rvs_breaks = [
-        (CustomRV([0, 2], [0.5, 0.5]), 2),
-        (3, CustomRV([3, 5], [0.5, 0.5])),
-    ]
-    machine = rand_model.add_machine(breaks=rvs_breaks)
-
-    # Check whether it is initialized to mean values
-    assert machine.breaks == [(1, 2), (3, 4)]
-
-    # Check quantile data setting
-    rand_model.set_quantile_data(1)
-    assert machine.breaks == [(2, 2), (3, 5)]
-
-    rand_model.set_quantile_data(0)
-    assert machine.breaks == [(-1, 2), (3, 2)]
-
-    rand_model.set_quantile_data(0.01)
-    assert machine.breaks == [(0, 2), (3, 3)]
-
-    # Check random samples
-    same_rvs_breaks = [
-        (CustomRV([0, 2], [0.5, 0.5]), CustomRV([3, 5], [0.5, 0.5]))
-    ]
-    expected_samples = zip(
-        same_rvs_breaks[0][0].rvs(5),
-        same_rvs_breaks[0][1].rvs(5),
-        strict=False,
+    task1 = rand_model.add_task(
+        job=job,
+        earliest_start=make_rv("task1", "earliest_start"),
+        latest_start=make_rv("task1", "latest_start"),
+        earliest_end=make_rv("task1", "earliest_end"),
+        latest_end=make_rv("task1", "latest_end"),
     )
-    for start_sample, end_sample in expected_samples:
-        rand_model.set_random_data()
-        assert machine.breaks == [(start_sample, 2), (3, end_sample)]
+    task2 = rand_model.add_task(job=job)
 
-
-def test_random_mode():
-    """
-    Tests machines with random mode.
-    TODO: This is for some first testing of random mode. Should be
-        generalized and expanded.
-    """
-    rand_model, job, machine1, machine2, task1, task2 = (
-        create_random_model_with_all_entities()
+    machine1 = rand_model.add_machine(
+        breaks=[
+            (0, make_rv("machine1", "breaks[0][1]")),
+            (make_rv("machine1", "breaks[1][0]"), 100),
+        ],
     )
+    machine2 = rand_model.add_machine()
 
-    # Add a random machine with random breaks
-    rvs_demands = [
-        CustomRV([0, 2], [0.5, 0.5]),
-        2,
-        CustomRV([2, 4], [0.5, 0.5]),
-    ]
-    machine3 = rand_model.add_machine()
     mode = rand_model.add_mode(
-        task=task1,
-        resources=[machine1, machine2, machine3],
-        duration=1,
-        demands=rvs_demands,
+        task1,
+        [machine1, machine2],
+        duration=make_rv("mode", "duration"),
+        demands=[make_rv("mode", "demands[0]"), 2],
     )
 
-    # Check whether it is initialized to mean values
-    assert mode.demands == [1, 2, 3]
-
-    # Check quantile data setting
-    rand_model.set_quantile_data(1)
-    assert mode.demands == [2, 2, 4]
-
-    rand_model.set_quantile_data(0)
-    assert mode.demands == [-1, 2, 1]
-
-    rand_model.set_quantile_data(0.01)
-    assert mode.demands == [0, 2, 2]
-
-    # Check random samples
-    same_rvs_demands = [
-        (CustomRV([0, 2], [0.5, 0.5]), CustomRV([2, 4], [0.5, 0.5]))
-    ]
-    expected_samples = zip(
-        same_rvs_demands[0][0].rvs(5),
-        same_rvs_demands[0][1].rvs(5),
-        strict=False,
+    break1 = make_rv("renewable", "breaks[0][0]")
+    count_rvs += 3  # Ensure break2 > break1
+    break2 = make_rv("renewable", "breaks[0][1]")
+    renewable = rand_model.add_renewable(
+        capacity=make_rv("renewable", "capacity"),
+        breaks=[(break1, break2), (1000, 1002)],
     )
-    for demand_sample1, demand_sample2 in expected_samples:
-        rand_model.set_random_data()
-        assert mode.demands == [demand_sample1, 2, demand_sample2]
+
+    break1 = make_rv("non_renewable", "breaks[0][1]")
+    count_rvs += 3  # Ensure non-overlapping breaks
+    break2 = make_rv("non_renewable", "breaks[1][0]")
+    non_renewable = rand_model.add_non_renewable(
+        capacity=make_rv("non_renewable", "capacity"),
+        breaks=[(0, break1), (break2, 200)],
+    )
+
+    setup = rand_model.add_setup_time(
+        machine1, task1, task2, duration=make_rv("setup", "duration")
+    )
+
+    sbs = rand_model.add_start_before_start(
+        task1, task2, delay=make_rv("sbs", "delay")
+    )
+    sbe = rand_model.add_start_before_end(
+        task1, task2, delay=make_rv("sbe", "delay")
+    )
+    ebs = rand_model.add_end_before_start(
+        task1, task2, delay=make_rv("ebs", "delay")
+    )
+    ebe = rand_model.add_end_before_end(
+        task1, task2, delay=make_rv("ebe", "delay")
+    )
+
+    pyjobshop_objects = {
+        "job": job,
+        "task1": task1,
+        "machine1": machine1,
+        "mode": mode,
+        "renewable": renewable,
+        "non_renewable": non_renewable,
+        "setup": setup,
+        "sbs": sbs,
+        "sbe": sbe,
+        "ebs": ebs,
+        "ebe": ebe,
+    }
+
+    assert pyjobshop_objects.keys() == means.keys()
+
+    return rand_model, pyjobshop_objects, means
+
+
+class TestRVsHandlingRandomModel:
+    """
+    Tests handling of DiscreteRVs in RandomModel.
+    """
+
+    @staticmethod
+    def compare_relative_to_mean(means, pyjobshop_objects, offset: int = 0):
+        """
+        Compare all params in pyjobshop_objects to their means plus offset.
+        """
+        for obj_name, attrs in means.items():
+            obj = pyjobshop_objects[obj_name]
+            for attr, mean in attrs.items():
+                name, indices = RandomParams.parse_flat_param_name(attr)
+                result = getattr(obj, name)
+                for index in indices:
+                    result = result[index]
+                if result != mean + offset:
+                    print(
+                        f"Mismatch in {obj_name}.{attr}: "
+                        f"expected {mean + offset}, got {result}"
+                    )
+                assert result == mean + offset
+
+    def test_default(self):
+        """
+        Test that all DiscreteRVs default to their mean values.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+
+        self.compare_relative_to_mean(means, pyjobshop_objects)
+
+    def test_set_mean_data(self):
+        """
+        Test that parameters are set to mean values after random sampling.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+        rand_model.set_random_data()  # Disturb with random data
+        rand_model.set_mean_data()
+
+        self.compare_relative_to_mean(means, pyjobshop_objects)
+
+    def test_set_quantile_1(self):
+        """
+        Test set_quantile_data(1) sets all RV params to their max values.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+        rand_model.set_quantile_data(1)
+
+        self.compare_relative_to_mean(means, pyjobshop_objects, 1)
+
+    def test_set_quantile_0(self):
+        """
+        Test set_quantile_data(0) sets all RV params to their min values.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+        rand_model.set_quantile_data(0)
+
+        self.compare_relative_to_mean(means, pyjobshop_objects, -2)
+
+    def test_set_quantile_small(self):
+        """
+        Test set_quantile_data(0) sets all RV params to their min values.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+        rand_model.set_quantile_data(0.01)
+
+        self.compare_relative_to_mean(means, pyjobshop_objects, -1)
+
+    def test_reset_rngs(self):
+        """
+        Test that resetting RNGs produces different random samples.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+        params_rvs = rand_model._random_params._owner_id_to_params_rvs
+
+        for obj_name, attrs in means.items():
+            obj_id = id(pyjobshop_objects[obj_name])
+            for attr, mean in attrs.items():
+                rv = CustomRV([mean - 1, mean + 1], [0.5, 0.5])
+                rv_param = params_rvs[obj_id][attr]
+
+                assert rv_param == rv
+
+                rand_model.set_random_data()
+                assert rv_param != rv
+
+                rand_model.reset_rngs()
+                assert rv_param == rv
+
+    def test_returns_correct_type(self):
+        """
+        Test that all add_* methods return the correct PyJobShop object types.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+
+        assert isinstance(pyjobshop_objects["job"], Job)
+        assert isinstance(pyjobshop_objects["task1"], Task)
+        assert isinstance(pyjobshop_objects["machine1"], Machine)
+        assert isinstance(pyjobshop_objects["mode"], Mode)
+        assert isinstance(pyjobshop_objects["renewable"], Renewable)
+        assert isinstance(pyjobshop_objects["non_renewable"], NonRenewable)
+        assert isinstance(pyjobshop_objects["setup"], SetupTime)
+        assert isinstance(pyjobshop_objects["sbs"], StartBeforeStart)
+        assert isinstance(pyjobshop_objects["sbe"], StartBeforeEnd)
+        assert isinstance(pyjobshop_objects["ebs"], EndBeforeStart)
+        assert isinstance(pyjobshop_objects["ebe"], EndBeforeEnd)
 
 
 def test_eq():
     """
     Tests the equality method of RandomModel.
     """
-    rand_model1, job1, machine1_1, machine2_1, task1_1, task2_1 = (
-        create_random_model_with_all_entities()
-    )
-    rand_model2, job2, machine1_2, machine2_2, task1_2, task2_2 = (
-        create_random_model_with_all_entities()
-    )
+    rand_model1, _, _ = full_random_model()
+    rand_model2, _, _ = full_random_model()
     assert rand_model1 == rand_model2
 
     # Test changing random data
@@ -296,29 +246,33 @@ def test_eq():
     assert rand_model1 == rand_model2
 
     # Test adding new entities
-    rand_model2.add_job()
+    job2 = rand_model2.add_job()
     assert rand_model1 != rand_model2
-    rand_model1.add_job()
+    job1 = rand_model1.add_job()
     assert rand_model1 == rand_model2
 
-    rand_model2.add_machine()
+    machine2 = rand_model2.add_machine()
     assert rand_model1 != rand_model2
-    rand_model1.add_machine()
+    machine1 = rand_model1.add_machine()
     assert rand_model1 == rand_model2
 
-    rand_model2.add_task(job=job2)
+    task2 = rand_model2.add_task(job=job2)
     assert rand_model1 != rand_model2
-    rand_model1.add_task(job=job1)
+    task1 = rand_model1.add_task(job=job1)
     assert rand_model1 == rand_model2
 
-    rand_model2.add_mode(task1_2, machine2_2, 10)
+    rand_model2.add_mode(task2, machine2, 10)
     assert rand_model1 != rand_model2
-    rand_model1.add_mode(task1_1, machine2_1, 10)
+    rand_model1.add_mode(task1, machine1, 10)
     assert rand_model1 == rand_model2
 
     # Test changing some constraints
+    task1_2 = rand_model2.tasks[0]
+    task2_2 = rand_model2.tasks[1]
     rand_model2.add_start_before_start(task2_2, task1_2)
     assert rand_model1 != rand_model2
+    task1_1 = rand_model1.tasks[0]
+    task2_1 = rand_model1.tasks[1]
     rand_model1.add_start_before_start(task2_1, task1_1)
     assert rand_model1 == rand_model2
 
@@ -344,9 +298,7 @@ def test_copy():
     """
     Tests the (deep) copy method of RandomModel.
     """
-    rand_model, job, machine1, machine2, task1, task2 = (
-        create_random_model_with_all_entities()
-    )
+    rand_model, _, _ = full_random_model()
 
     # Copy the model
     copy_rand_model = rand_model.copy()
@@ -639,8 +591,6 @@ class TestSetFlattenKwargs:
 class TestFindRVsInKwargs:
     """
     Tests for RandomModel._find_rvs_in_kwargs static method.
-
-    TODO: Perhaps a bit overkill for such a simple method.
     """
 
     def setup_method(self):
@@ -686,7 +636,7 @@ class TestFindRVsInKwargs:
 
 class TestWithMeansAndStoreRvsDecorator:
     """
-    Tests for the _with_means_and_store_rvs decorator.
+    Tests for the _with_means_and_store_rvs decorator using add_job.
     """
 
     def test_replaces_rv_with_mean(self):
@@ -812,53 +762,6 @@ class TestWithMeansAndStoreRvsDecorator:
         assert stored_rvs["breaks[0][0]"] == rv_start
         assert stored_rvs["breaks[1][1]"] == rv_end
 
-    def test_with_multiple_methods(self):
-        """
-        Test that the decorator works correctly across different methods.
-        """
-        rand_model = RandomModel()
-
-        rv_weight = CustomRV([0, 2], [0.5, 0.5])
-        rv_duration = CustomRV([5, 7], [0.5, 0.5])
-        rv_delay = CustomRV([1, 3], [0.5, 0.5])
-
-        job = rand_model.add_job(weight=rv_weight)
-        task1 = rand_model.add_task(job=job)
-        task2 = rand_model.add_task(job=job)
-        machine = rand_model.add_machine()
-        mode = rand_model.add_mode(task1, machine, rv_duration)
-        constraint = rand_model.add_start_before_start(task1, task2, rv_delay)
-
-        # Check all entities have their RVs stored
-        params_rvs = rand_model._random_params.get_params_rvs
-        assert params_rvs(job)["weight"] == rv_weight
-        assert params_rvs(mode)["duration"] == rv_duration
-        assert params_rvs(constraint)["delay"] == rv_delay
-
-    def test_returns_correct_type(self):
-        """
-        Test that the decorated method returns the correct type.
-        """
-        rand_model = RandomModel()
-
-        job = rand_model.add_job()
-        assert isinstance(job, Job)
-
-        task = rand_model.add_task()
-        assert isinstance(task, Task)
-
-        machine = rand_model.add_machine()
-        assert isinstance(machine, Machine)
-
-        mode = rand_model.add_mode(task, machine, 10)
-        assert isinstance(mode, Mode)
-
-        renewable = rand_model.add_renewable(10)
-        assert isinstance(renewable, Renewable)
-
-        setup = rand_model.add_setup_time(machine, task, task, 5)
-        assert isinstance(setup, SetupTime)
-
     def test_with_default_values(self):
         """
         Test that the decorator respects default parameter values.
@@ -879,16 +782,14 @@ class TestWithMeansAndStoreRvsDecorator:
     def test_with_all_rv_params(self):
         """
         Test decorator when all eligible parameters are DiscreteRVs.
-
-        TODO: Overlap with tests before. Restructure tests.
         """
         rand_model = RandomModel()
 
         job_rvs = {
             "weight": CustomRV([0, 2], [0.5, 0.5]),
             "release_date": CustomRV([1, 3], [0.5, 0.5]),
-            "deadline": CustomRV([10, 12], [0.5, 0.5]),
-            "due_date": CustomRV([8, 10], [0.5, 0.5]),
+            "deadline": CustomRV([2, 4], [0.5, 0.5]),
+            "due_date": CustomRV([3, 5], [0.5, 0.5]),
         }
 
         job = rand_model.add_job(**job_rvs)
@@ -896,8 +797,8 @@ class TestWithMeansAndStoreRvsDecorator:
         # All should use means
         assert job.weight == 1
         assert job.release_date == 2
-        assert job.deadline == 11
-        assert job.due_date == 9
+        assert job.deadline == 3
+        assert job.due_date == 4
 
         # All RVs should be stored
         stored_rvs = rand_model._random_params.get_params_rvs(job)

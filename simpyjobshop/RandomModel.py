@@ -59,11 +59,12 @@ class RandomModel(Model):
         """
         Returns a deep copy of the RandomModel.
 
-        TODO: Add all random parameters copying. And can DRY be removed?
+        TODO: Can DRY below be removed?
         """
 
         new_model = RandomModel()
         new_params = new_model._random_params
+        copy_params_rvs = self._random_params.copy_params_rvs
 
         for job in self.jobs:
             new_job = new_model.add_job(
@@ -73,30 +74,31 @@ class RandomModel(Model):
                 job.due_date,
                 name=job.name,
             )
-            copy_params_rvs = self._random_params.copy_params_rvs(job)
-            new_params.add_params_rvs(new_job, copy_params_rvs)
+            new_params.add_params_rvs(new_job, copy_params_rvs(job))
 
         for resource in self.resources:
             if isinstance(resource, Machine):
-                new_model.add_machine(
+                new_resource = new_model.add_machine(
                     resource.breaks,
                     resource.no_idle,
                     name=resource.name,
                 )
             elif isinstance(resource, Renewable):
-                new_model.add_renewable(
+                new_resource = new_model.add_renewable(
                     resource.capacity,
                     resource.breaks,
                     name=resource.name,
                 )
             elif isinstance(resource, NonRenewable):
-                new_model.add_non_renewable(
+                new_resource = new_model.add_non_renewable(
                     resource.capacity,
                     resource.breaks,
                     name=resource.name,
                 )
             else:
                 raise ValueError(f"Unknown resource type: {type(resource)}")
+            new_param_rvs = copy_params_rvs(resource)
+            new_params.add_params_rvs(new_resource, new_param_rvs)
 
         for task in self.tasks:
             new_task = new_model.add_task(
@@ -110,82 +112,107 @@ class RandomModel(Model):
                 task.optional,
                 name=task.name,
             )
-            # TODO: Quite similar as before - can we remove DRY?
-            copy_params_rvs = self._random_params.copy_params_rvs(task)
-            new_params.add_params_rvs(new_task, copy_params_rvs)
+            new_params.add_params_rvs(new_task, copy_params_rvs(task))
 
         for mode in self.modes:
-            new_model.add_mode(
+            new_mode = new_model.add_mode(
                 new_model.tasks[mode.task],
                 [new_model.resources[res] for res in mode.resources],
                 mode.duration,
                 mode.demands,
                 name=mode.name,
             )
+            new_params.add_params_rvs(new_mode, copy_params_rvs(mode))
 
         resources = new_model.resources
         tasks = new_model.tasks
+        m = new_model
 
-        for idx1, idx2, delay in self.constraints.start_before_start:
-            new_model.add_start_before_start(tasks[idx1], tasks[idx2], delay)
+        for sbs in self.constraints.start_before_start:
+            idx1, idx2, delay = sbs
+            new_sbs = m.add_start_before_start(tasks[idx1], tasks[idx2], delay)
+            new_params.add_params_rvs(new_sbs, copy_params_rvs(sbs))
 
-        for idx1, idx2, delay in self.constraints.start_before_end:
-            new_model.add_start_before_end(tasks[idx1], tasks[idx2], delay)
+        for sbe in self.constraints.start_before_end:
+            idx1, idx2, delay = sbe
+            new_sbe = m.add_start_before_end(tasks[idx1], tasks[idx2], delay)
+            new_params.add_params_rvs(new_sbe, copy_params_rvs(sbe))
 
-        for idx1, idx2, delay in self.constraints.end_before_start:
-            new_model.add_end_before_start(tasks[idx1], tasks[idx2], delay)
+        for ebs in self.constraints.end_before_start:
+            idx1, idx2, delay = ebs
+            new_ebs = m.add_end_before_start(tasks[idx1], tasks[idx2], delay)
+            new_params.add_params_rvs(new_ebs, copy_params_rvs(ebs))
 
-        for idx1, idx2, delay in self.constraints.end_before_end:
-            new_model.add_end_before_end(tasks[idx1], tasks[idx2], delay)
+        for ebe in self.constraints.end_before_end:
+            idx1, idx2, delay = ebe
+            new_ebe = m.add_end_before_end(tasks[idx1], tasks[idx2], delay)
+            new_params.add_params_rvs(new_ebe, copy_params_rvs(ebe))
 
-        for idx1, idx2 in self.constraints.identical_resources:
-            new_model.add_identical_resources(tasks[idx1], tasks[idx2])
+        for ir in self.constraints.identical_resources:
+            idx1, idx2 = ir
+            new_ir = m.add_identical_resources(tasks[idx1], tasks[idx2])
+            new_params.add_params_rvs(new_ir, copy_params_rvs(ir))
 
-        for idx1, idx2 in self.constraints.different_resources:
-            new_model.add_different_resources(tasks[idx1], tasks[idx2])
+        for dr in self.constraints.different_resources:
+            idx1, idx2 = dr
+            new_dr = m.add_different_resources(tasks[idx1], tasks[idx2])
+            new_params.add_params_rvs(new_dr, copy_params_rvs(dr))
 
-        for idx1, idx2 in self.constraints.consecutive:
-            new_model.add_consecutive(tasks[idx1], tasks[idx2])
+        for con in self.constraints.consecutive:
+            idx1, idx2 = con
+            new_con = m.add_consecutive(tasks[idx1], tasks[idx2])
+            new_params.add_params_rvs(new_con, copy_params_rvs(con))
 
-        for idcs in self.constraints.same_sequence:
-            res_idx1, res_idx2, task_idcs1, task_idcs2 = idcs
-            new_model.add_same_sequence(
+        for sseq in self.constraints.same_sequence:
+            res_idx1, res_idx2, task_idcs1, task_idcs2 = sseq
+            new_sseq = new_model.add_same_sequence(
                 resources[res_idx1],
                 resources[res_idx2],
                 [tasks[idx] for idx in task_idcs1] if task_idcs1 else None,
                 [tasks[idx] for idx in task_idcs2] if task_idcs2 else None,
             )
+            new_params.add_params_rvs(new_sseq, copy_params_rvs(sseq))
 
-        for res_idx, idx1, idx2, duration in self.constraints.setup_times:
-            new_model.add_setup_time(
+        for setup in self.constraints.setup_times:
+            res_idx, idx1, idx2, duration = setup
+            new_setup = new_model.add_setup_time(
                 machine=resources[res_idx],  # type: ignore
                 task1=tasks[idx1],
                 task2=tasks[idx2],
                 duration=duration,
             )
+            new_params.add_params_rvs(new_setup, copy_params_rvs(setup))
 
-        for mode1, modes2 in self.constraints.mode_dependencies:
-            new_model.add_mode_dependency(
+        for md in self.constraints.mode_dependencies:
+            mode1, modes2 = md
+            new_md = new_model.add_mode_dependency(
                 new_model.modes[mode1], [new_model.modes[m] for m in modes2]
             )
+            new_params.add_params_rvs(new_md, copy_params_rvs(md))
 
-        for idcs, condition_idx in self.constraints.select_all_or_none:
-            new_model.add_select_all_or_none(
-                [tasks[idx] for idx in idcs],
+        for saon in self.constraints.select_all_or_none:
+            task_idcs, condition_idx = saon
+            new_saon = new_model.add_select_all_or_none(
+                [tasks[idx] for idx in task_idcs],
                 tasks[condition_idx] if condition_idx is not None else None,
             )
+            new_params.add_params_rvs(new_saon, copy_params_rvs(saon))
 
-        for idcs, condition_idx in self.constraints.select_at_least_one:
-            new_model.add_select_at_least_one(
-                [tasks[idx] for idx in idcs],
+        for salo in self.constraints.select_at_least_one:
+            task_idcs, condition_idx = salo
+            new_salo = new_model.add_select_at_least_one(
+                [tasks[idx] for idx in task_idcs],
                 tasks[condition_idx] if condition_idx is not None else None,
             )
+            new_params.add_params_rvs(new_salo, copy_params_rvs(salo))
 
-        for idcs, condition_idx in self.constraints.select_exactly_one:
-            new_model.add_select_exactly_one(
-                [tasks[idx] for idx in idcs],
+        for seo in self.constraints.select_exactly_one:
+            task_idcs, condition_idx = seo
+            new_seo = new_model.add_select_exactly_one(
+                [tasks[idx] for idx in task_idcs],
                 tasks[condition_idx] if condition_idx is not None else None,
             )
+            new_params.add_params_rvs(new_seo, copy_params_rvs(seo))
 
         new_model.set_objective(
             weight_makespan=self.objective.weight_makespan,

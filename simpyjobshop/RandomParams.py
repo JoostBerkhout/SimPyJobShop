@@ -7,8 +7,8 @@ from simpyjobshop import DiscreteRV
 
 class RandomParams:
     """
-    Stores PyJobShop's random parameters and their connection to PyJobShop
-    objects (their "owners").
+    Stores PyJobShop's random parameters (DiscreteRVs) and their connection
+    to PyJobShop objects (their "owners" named throughout).
     """
 
     def __init__(self):
@@ -21,7 +21,7 @@ class RandomParams:
         """
         Get the parameters' random variables for the given owner.
 
-        If no owner is found, an empty dict is returned.
+        If owner is not found, an empty dict is returned.
         """
         owner_id = id(owner)
         return self._owner_id_to_params_rvs.get(owner_id, {})
@@ -29,6 +29,8 @@ class RandomParams:
     def copy_params_rvs(self, owner: object) -> dict[str, DiscreteRV]:
         """
         Returns a copy of the parameter's random variables for the given owner.
+
+        If owner is not found, an empty dict is returned.
         """
         params_rvs = self.get_params_rvs(owner)
         new_params_rvs = {k: v.copy() for k, v in params_rvs.items()}
@@ -69,39 +71,6 @@ class RandomParams:
         attr_name = name.split("[")[0]
         indices = [int(i) for i in re.findall(r"\[(\d+)\]", name)]
         return attr_name, indices
-
-    def _set_param_in_owner(self, owner: object, name: str, value: int):
-        """
-        Set the value of a parameter in the given owner object.
-
-        The parameter name determines how the value is assigned:
-
-        1. Names without brackets (e.g., "param") refer to regular attributes.
-           The method assumes the attribute exists as a private variable
-           (prefixed with an underscore). Raises AttributeError if not found.
-
-        2. Names with brackets (e.g., "param[1][2]") refer to elements in a
-           nested iterable attribute. The value is set at the specified index
-           path within the owner's private attribute.
-
-        Parameters
-        ----------
-        owner : object
-            The object whose parameter is being updated.
-        name : str
-            The flattened parameter name, possibly containing index brackets.
-        value : int
-            The value to assign to the target attribute or nested element.
-        """
-        name, indices = self.parse_flat_param_name(name)
-        private_name = f"_{name}"
-
-        if indices:
-            target = getattr(owner, private_name)
-            self.set_nested_value(target, indices, value)
-        else:
-            self._validate_param_exists(owner, private_name)
-            setattr(owner, private_name, value)
 
     @staticmethod
     def set_nested_value(target: Sequence, indices: list[int], value: int):
@@ -162,6 +131,87 @@ class RandomParams:
         """
         self._apply_fun_to_all_params(lambda rv: int(rv.rvs()[0]))
 
+    def reset_rngs(self):
+        """
+        Resets the random number generators of all stored random parameters.
+        """
+        for params in self._owner_id_to_params_rvs.values():
+            for rv in params.values():
+                rv.reset_rng()
+
+    def _set_param_in_owner(self, owner: object, name: str, value: int):
+        """
+        Set the value of a parameter in the given owner object.
+
+        The parameter name determines how the value is assigned:
+
+        1. Names without brackets (e.g., "param") refer to regular attributes.
+           The method checks for both the public ("param") and
+           private ("_param") forms and verifies only one exists.
+           Raises AttributeError otherwise.
+
+        2. Names with brackets (e.g., "param[1][2]") refer to elements in a
+           nested iterable attribute. The value is set at the specified index
+           path within the owner's (private) attribute.
+
+        Parameters
+        ----------
+        owner : object
+            The object whose parameter is being updated.
+        name : str
+            The flattened parameter name, possibly containing index brackets.
+        value : int
+            The value to assign to the target attribute or nested element.
+        """
+        name, indices = self.parse_flat_param_name(name)
+        attr_name = self._resolve_attr_name(owner, name)
+
+        if indices:
+            target = getattr(owner, attr_name)
+            self.set_nested_value(target, indices, value)
+        else:
+            setattr(owner, attr_name, value)
+
+    @staticmethod
+    def _resolve_attr_name(owner: object, name: str) -> str:
+        """
+        Return the attribute name (public or private) that exists in the owner.
+
+        If both a private (`_{name}`) and public (`name`) attribute exist, the
+        private form takes precedence — typically representing a backing field
+        for a property. Raises AttributeError if neither exists.
+
+        Parameters
+        ----------
+        owner : object
+            The object to inspect.
+        name : str
+            The base attribute name (without underscores or indices).
+
+        Returns
+        -------
+        str
+            The name of the existing attribute ("name" or "_name").
+
+        Raises
+        ------
+        AttributeError
+            If neither form exists on the owner.
+        """
+        private_name = f"_{name}"
+        private_exists = hasattr(owner, private_name)
+        public_exists = hasattr(owner, name)
+
+        if private_exists:
+            return private_name
+        elif public_exists:
+            return name
+        else:
+            owner_name = owner.__class__.__name__
+            raise AttributeError(
+                f"{owner_name} has no attribute '{name}' or '_{name}'"
+            )
+
     def _apply_fun_to_all_params(self, fun: Callable[[DiscreteRV], int]):
         """
         Apply function to all random parameters and set values in their owners.
@@ -171,20 +221,3 @@ class RandomParams:
             for name, rv in params.items():
                 value = fun(rv)
                 self._set_param_in_owner(owner, name, value)
-
-    def reset_rngs(self):
-        """
-        Resets the random number generators of all stored random parameters.
-        """
-        for params in self._owner_id_to_params_rvs.values():
-            for rv in params.values():
-                rv.reset_rng()
-
-    @staticmethod
-    def _validate_param_exists(owner: object, param: str):
-        """
-        Raises an AttributeError if the parameter does not exist in owner.
-        """
-        if not hasattr(owner, param):
-            owner_name = owner.__class__.__name__
-            raise AttributeError(f"{owner_name} has no parameter {param}")
