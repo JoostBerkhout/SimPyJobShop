@@ -86,10 +86,6 @@ def full_random_model() -> (
         breaks=[(0, break1), (break2, 200)],
     )
 
-    setup = rand_model.add_setup_time(
-        machine1, task1, task2, duration=make_rv("setup", "duration")
-    )
-
     sbs = rand_model.add_start_before_start(
         task1, task2, delay=make_rv("sbs", "delay")
     )
@@ -103,6 +99,10 @@ def full_random_model() -> (
         task1, task2, delay=make_rv("ebe", "delay")
     )
 
+    setup = rand_model.add_setup_time(
+        machine1, task1, task2, duration=make_rv("setup", "duration")
+    )
+
     pyjobshop_objects = {
         "job": job,
         "task1": task1,
@@ -110,11 +110,11 @@ def full_random_model() -> (
         "mode": mode,
         "renewable": renewable,
         "non_renewable": non_renewable,
-        "setup": setup,
         "sbs": sbs,
         "sbe": sbe,
         "ebs": ebs,
         "ebe": ebe,
+        "setup": setup,
     }
 
     assert pyjobshop_objects.keys() == means.keys()
@@ -230,6 +230,127 @@ class TestRVsHandlingRandomModel:
         assert isinstance(pyjobshop_objects["ebs"], EndBeforeStart)
         assert isinstance(pyjobshop_objects["ebe"], EndBeforeEnd)
 
+    def test_set_param_to_mean(self):
+        """
+        Test that set_param_to_mean sets a specific parameter to its mean.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+        rand_model.set_quantile_data(1)  # Set all to max first
+
+        # Job weight should be at max (mean + 1)
+        job: Job = pyjobshop_objects["job"]
+        assert job.weight == means["job"]["weight"] + 1
+
+        # Set only weight to mean
+        rand_model.set_param_to_mean(job, "weight")
+
+        # Weight should now be at mean
+        assert job.weight == means["job"]["weight"]
+        # Other params should still be at max
+        assert job.release_date == means["job"]["release_date"] + 1
+        assert job.due_date == means["job"]["due_date"] + 1
+
+    def test_set_param_to_mean_nested(self):
+        """
+        Test that set_param_to_mean works with nested parameters.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+        rand_model.set_quantile_data(1)  # Set all to max first
+
+        # Machine breaks should be at max
+        machine1: Machine = pyjobshop_objects["machine1"]
+        assert machine1.breaks[0][1] == means["machine1"]["breaks[0][1]"] + 1
+
+        # Set only breaks[0][1] to mean
+        rand_model.set_param_to_mean(machine1, "breaks[0][1]")
+
+        # This param should now be at mean
+        assert machine1.breaks[0][1] == means["machine1"]["breaks[0][1]"]
+        # Other params should still be at max
+        assert machine1.breaks[1][0] == means["machine1"]["breaks[1][0]"] + 1
+
+    def test_set_param_to_quantile(self):
+        """
+        Test that set_param_to_quantile sets a specific parameter to quantile.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+
+        # Job weight should be at mean
+        job: Job = pyjobshop_objects["job"]
+        assert job.weight == means["job"]["weight"]
+
+        # Set only weight to quantile 1 (max)
+        rand_model.set_param_to_quantile(job, "weight", 1)
+
+        # Weight should now be at max
+        assert job.weight == means["job"]["weight"] + 1
+        # Other params should still be at mean
+        assert job.release_date == means["job"]["release_date"]
+        assert job.due_date == means["job"]["due_date"]
+
+    def test_set_param_to_quantile_nested(self):
+        """
+        Test that set_param_to_quantile works with nested parameters.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+
+        # Mode demands should be at mean
+        mode: Mode = pyjobshop_objects["mode"]
+        assert mode.demands[0] == means["mode"]["demands[0]"]
+
+        # Set only demands[0] to quantile 0 (min)
+        rand_model.set_param_to_quantile(mode, "demands[0]", 0)
+
+        # This param should now be at min (mean - 2)
+        assert mode.demands[0] == means["mode"]["demands[0]"] - 2
+        # Other params should still be at mean
+        assert mode.duration == means["mode"]["duration"]
+
+    def test_set_param_to_random(self):
+        """
+        Test that set_param_to_random sets specific parameter to random value.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+
+        # Job weight should be at mean
+        job: Job = pyjobshop_objects["job"]
+        mean = means["job"]["weight"]
+        assert job.weight == mean
+
+        # Sample multiple times to check randomness
+        rv = CustomRV([mean - 1, mean + 1], [0.5, 0.5])
+        for _ in range(5):
+            # Check whether random weights are as expected
+            rand_model.set_param_to_random(job, "weight")
+            expected_weight = rv.rvs()[0]
+            assert job.weight == expected_weight
+
+            # Other params should still be at mean
+            assert job.release_date == means["job"]["release_date"]
+            assert job.due_date == means["job"]["due_date"]
+
+    def test_set_param_to_random_nested(self):
+        """
+        Test that set_param_to_random works with nested parameters.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+
+        # Renewable breaks should be at mean
+        renewable: Renewable = pyjobshop_objects["renewable"]
+        mean = means["renewable"]["breaks[0][0]"]
+        assert renewable.breaks[0][0] == mean
+
+        # Sample multiple times to check randomness
+        rv = CustomRV([mean - 1, mean + 1], [0.5, 0.5])
+        for _ in range(5):
+            # Check whether random weights are as expected
+            rand_model.set_param_to_random(renewable, "breaks[0][0]")
+            expected_break = rv.rvs()[0]
+            assert renewable.breaks[0][0] == expected_break
+
+            # Other params should still be at mean
+            assert renewable.capacity == means["renewable"]["capacity"]
+
 
 def test_eq():
     """
@@ -291,6 +412,23 @@ def test_eq():
     rand_model2.reset_rngs()
     assert rand_model1 != rand_model2
     rand_model1.reset_rngs()
+    assert rand_model1 == rand_model2
+
+    # Test changing specific random param
+    mode = rand_model2.modes[0]
+    rand_model2.set_param_to_random(mode, "duration")
+    assert rand_model1 != rand_model2
+
+    mode = rand_model1.modes[0]
+    rand_model1.set_param_to_random(mode, "duration")
+    assert rand_model1 == rand_model2
+
+    setup = rand_model2.constraints.setup_times[0]
+    rand_model2.set_param_to_random(setup, "duration")
+    assert rand_model1 != rand_model2
+
+    setup = rand_model1.constraints.setup_times[0]
+    rand_model1.set_param_to_random(setup, "duration")
     assert rand_model1 == rand_model2
 
 
@@ -634,7 +772,7 @@ class TestFindRVsInKwargs:
         assert result == expected
 
 
-class TestWithMeansAndStoreRvsDecorator:
+class TestWithMeansAndStoreRVsDecorator:
     """
     Tests for the _with_means_and_store_rvs decorator using add_job.
     """

@@ -139,6 +139,46 @@ class RandomParams:
             for rv in params.values():
                 rv.reset_rng()
 
+    def set_param_to_mean(self, owner: object, name: str):
+        """
+        Assigns int-casted mean value to a specific random parameter.
+        """
+        self._apply_fun_to_param(owner, name, lambda rv: int(rv.mean()))
+
+    def set_param_to_quantile(self, owner: object, name: str, p: float):
+        """
+        Assigns int-casted p-quantile value to a specific random parameter.
+        """
+        self._apply_fun_to_param(owner, name, lambda rv: int(rv.ppf(p)))
+
+    def set_param_to_random(self, owner: object, name: str):
+        """
+        Assigns int-casted random value to a specific random parameter.
+        """
+        self._apply_fun_to_param(owner, name, lambda rv: int(rv.rvs()[0]))
+
+    def _apply_fun_to_all_params(self, fun: Callable[[DiscreteRV], int]):
+        """
+        Apply function to all random parameters and set values in their owners.
+        """
+        for owner_id, params in self._owner_id_to_params_rvs.items():
+            owner = self._owner_id_to_owner[owner_id]
+            for name, rv in params.items():
+                value = fun(rv)
+                self._set_param_in_owner(owner, name, value)
+
+    def _apply_fun_to_param(
+        self, owner: object, name: str, fun: Callable[[DiscreteRV], int]
+    ):
+        """
+        Apply function to a specific random parameter and set value in owner.
+        """
+        owner_id = id(owner)
+        params_rvs = self._owner_id_to_params_rvs[owner_id]
+        rv = params_rvs[name]
+        value = fun(rv)
+        self._set_param_in_owner(owner, name, value)
+
     def _set_param_in_owner(self, owner: object, name: str, value: int):
         """
         Set the value of a parameter in the given owner object.
@@ -211,13 +251,3 @@ class RandomParams:
             raise AttributeError(
                 f"{owner_name} has no attribute '{name}' or '_{name}'"
             )
-
-    def _apply_fun_to_all_params(self, fun: Callable[[DiscreteRV], int]):
-        """
-        Apply function to all random parameters and set values in their owners.
-        """
-        for owner_id, params in self._owner_id_to_params_rvs.items():
-            owner = self._owner_id_to_owner[owner_id]
-            for name, rv in params.items():
-                value = fun(rv)
-                self._set_param_in_owner(owner, name, value)

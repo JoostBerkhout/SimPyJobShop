@@ -316,24 +316,6 @@ class RandomModel(Model):
         """
         pass
 
-    @_with_means_and_store_rvs("add_mode")
-    def add_mode(
-        self,
-        task: Task,
-        resources: Resource | Sequence[Resource],
-        duration: int | DiscreteRV,
-        demands: int | DiscreteRV | list[int | DiscreteRV] | None = None,
-        *,
-        name: str = "",
-    ) -> Mode:
-        """
-        Adds a processing mode to the model. Any DiscreteRV parameter is
-        initialized with its mean.
-
-        Created on 1-11-2025.
-        """
-        pass
-
     @_with_means_and_store_rvs("add_renewable")
     def add_renewable(
         self,
@@ -362,17 +344,19 @@ class RandomModel(Model):
         """
         pass
 
-    @_with_means_and_store_rvs("add_setup_time")
-    def add_setup_time(
+    @_with_means_and_store_rvs("add_mode")
+    def add_mode(
         self,
-        machine: Machine,
-        task1: Task,
-        task2: Task,
+        task: Task,
+        resources: Resource | Sequence[Resource],
         duration: int | DiscreteRV,
-    ) -> SetupTime:
+        demands: int | DiscreteRV | list[int | DiscreteRV] | None = None,
+        *,
+        name: str = "",
+    ) -> Mode:
         """
-        Adds a setup time constraint between two tasks on a machine. Any
-        DiscreteRV parameter is initialized with its mean.
+        Adds a processing mode to the model. Any DiscreteRV parameter is
+        initialized with its mean.
         """
         pass
 
@@ -428,6 +412,20 @@ class RandomModel(Model):
         """
         pass
 
+    @_with_means_and_store_rvs("add_setup_time")
+    def add_setup_time(
+        self,
+        machine: Machine,
+        task1: Task,
+        task2: Task,
+        duration: int | DiscreteRV,
+    ) -> SetupTime:
+        """
+        Adds a setup time constraint between two tasks on a machine. Any
+        DiscreteRV parameter is initialized with its mean.
+        """
+        pass
+
     def set_random_data(self):
         """
         Sets all model's random parameters to their random samples.
@@ -451,6 +449,49 @@ class RandomModel(Model):
         Resets all model's random parameters' random number generators.
         """
         self._random_params.reset_rngs()
+
+    def set_param_to_mean(self, pyjobshop_obj: T, param_name: str):
+        """
+        Sets specific parameter of PyJobShop object to its mean value.
+
+        Parameters
+        ----------
+        pyjobshop_obj : T
+            The PyJobShop object whose parameter is to be set.
+        param_name : str
+            The name of the parameter to set to its mean value.
+        """
+        self._random_params.set_param_to_mean(pyjobshop_obj, param_name)
+
+    def set_param_to_quantile(
+        self, pyjobshop_obj: T, param_name: str, p: float = 0.5
+    ):
+        """
+        Sets specific parameter of PyJobShop object to its p-quantile value.
+
+        Parameters
+        ----------
+        pyjobshop_obj : T
+            The PyJobShop object whose parameter is to be set.
+        param_name : str
+            The name of the parameter to set to its p-quantile value.
+        p : float
+            The quantile to set the parameter to (between 0 and 1).
+        """
+        self._random_params.set_param_to_quantile(pyjobshop_obj, param_name, p)
+
+    def set_param_to_random(self, pyjobshop_obj: T, param_name: str):
+        """
+        Sets specific parameter of PyJobShop object to a random sample.
+
+        Parameters
+        ----------
+        pyjobshop_obj : T
+            The PyJobShop object whose parameter is to be set.
+        param_name : str
+            The name of the parameter to set to a random value.
+        """
+        self._random_params.set_param_to_random(pyjobshop_obj, param_name)
 
     def solve(
         self,
@@ -703,15 +744,37 @@ class RandomModel(Model):
 
     def _random_params_equal(self, other: "RandomModel") -> bool:
         """
-        Returns True if all RandomParams are equal, False else.
+        Returns True if all RandomParams are equal, False else. Assumes
+        that all PyJobShop entities are already equal, i.e.,
+        self._pyjobshop_entities_equal() is called and has returned True.
         """
-        for entity_attr in ["jobs", "tasks"]:  # TODO: Add more when available
-            entities1 = getattr(self, entity_attr)
-            entities2 = getattr(other, entity_attr)
-            for entity1, entity2 in zip(entities1, entities2, strict=False):
+        pyjobshop_entity_attrs = [
+            "jobs",
+            "tasks",
+            "resources",
+            "modes",
+            "constraints.start_before_start",
+            "constraints.start_before_end",
+            "constraints.end_before_start",
+            "constraints.end_before_end",
+            "constraints.setup_times",
+        ]
+        for entity_attr in pyjobshop_entity_attrs:
+            entities1 = self.deep_getattr(self, entity_attr)
+            entities2 = self.deep_getattr(other, entity_attr)
+            for entity1, entity2 in zip(entities1, entities2, strict=True):
                 rvs1 = self._random_params.get_params_rvs(entity1)
                 rvs2 = other._random_params.get_params_rvs(entity2)
                 if rvs1 != rvs2:
                     return False
 
         return True
+
+    @staticmethod
+    def deep_getattr(obj, attr_path: str):
+        """
+        Get nested attributes using a dotted path like 'a.b.c'.
+        """
+        for attr in attr_path.split("."):
+            obj = getattr(obj, attr)
+        return obj

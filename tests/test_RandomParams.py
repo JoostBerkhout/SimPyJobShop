@@ -54,8 +54,7 @@ class TestParseFlatParamName:
         """
         name, indices = parse_flat_param_name("a[1][two][3]")
         assert name == "a"
-        # only numeric [1] and [3] should match
-        assert indices == [1, 3]
+        assert indices == [1, 3]  # Only numeric [1] and [3] should match
 
 
 class DummyOwner:
@@ -218,7 +217,7 @@ class TestResolveAttrName:
             _resolve_attr_name(self.obj, "nonexistent")
 
 
-class TestGetParamsRvs:
+class TestGetParamsRVs:
     """
     Tests for RandomParams.get_params_rvs method.
     """
@@ -263,15 +262,13 @@ class TestGetParamsRvs:
         """
         self.rp.add_param_rv(self.owner1, "x", self.rv1)
         self.rp.add_param_rv(self.owner2, "y", self.rv2)
-
         result1 = self.rp.get_params_rvs(self.owner1)
         result2 = self.rp.get_params_rvs(self.owner2)
-
         assert result1 == {"x": self.rv1}
         assert result2 == {"y": self.rv2}
 
 
-class TestCopyParamsRvs:
+class TestCopyParamsRVs:
     """
     Tests for RandomParams.copy_params_rvs method.
     """
@@ -299,7 +296,6 @@ class TestCopyParamsRvs:
         self.rp.add_param_rv(self.owner, "x", self.rv1)
         original = self.rp.get_params_rvs(self.owner)
         copy = self.rp.copy_params_rvs(self.owner)
-
         assert copy == original
         assert copy is not original
 
@@ -310,7 +306,6 @@ class TestCopyParamsRvs:
         self.rp.add_param_rv(self.owner, "x", self.rv1)
         original = self.rp.get_params_rvs(self.owner)
         copy = self.rp.copy_params_rvs(self.owner)
-
         assert copy["x"] == original["x"]
         assert copy["x"] is not original["x"]
 
@@ -357,7 +352,7 @@ class TestAddParamRv:
         assert self.rp._owner_id_to_owner[owner_id] is self.owner
 
 
-class TestAddParamsRvs:
+class TestAddParamsRVs:
     """
     Tests for RandomParams.add_params_rvs method.
     """
@@ -385,7 +380,6 @@ class TestAddParamsRvs:
         """
         params_rvs = {"x": self.rv1, "y": self.rv2}
         self.rp.add_params_rvs(self.owner, params_rvs)
-
         result = self.rp.get_params_rvs(self.owner)
         assert result == params_rvs
 
@@ -395,144 +389,8 @@ class TestAddParamsRvs:
         """
         self.rp.add_param_rv(self.owner, "x", self.rv1)
         self.rp.add_params_rvs(self.owner, {"y": self.rv2})
-
         result = self.rp.get_params_rvs(self.owner)
         assert result == {"x": self.rv1, "y": self.rv2}
-
-
-class TestSetMeanValues:
-    """
-    Tests for RandomParams.set_mean_values method.
-    """
-
-    def setup_method(self):
-        """
-        Create fresh test instances before each test.
-        """
-        self.rp = RandomParams()
-        self.owner = DummyOwner()
-
-    def test_sets_mean_for_single_param(self):
-        """
-        Sets parameter to its mean value.
-        """
-        rv = CustomRV([0, 2], [0.5, 0.5])
-        self.rp.add_param_rv(self.owner, "x", rv)
-        self.rp.set_mean_values()
-        assert self.owner._x == 1
-
-    def test_sets_means_for_multiple_params(self):
-        """
-        Sets multiple parameters to their mean values.
-        """
-        rv1 = CustomRV([0, 2], [0.5, 0.5])
-        rv2 = CustomRV([10, 14], [0.5, 0.5])
-        self.rp.add_param_rv(self.owner, "x", rv1)
-        self.rp.add_param_rv(self.owner, "y", rv2)
-        self.rp.set_mean_values()
-
-        assert self.owner._x == 1
-        assert self.owner._y == 12
-
-    def test_sets_nested_param_means(self):
-        """
-        Sets mean values for nested parameters.
-        """
-        rv = CustomRV([100, 102], [0.5, 0.5])
-        self.rp.add_param_rv(self.owner, "matrix[0][1]", rv)
-        self.rp.set_mean_values()
-        assert self.owner._matrix[0][1] == 101
-
-
-class TestSetQuantiles:
-    """
-    Tests for RandomParams.set_quantiles method.
-    """
-
-    def setup_method(self):
-        """
-        Create fresh test instances before each test.
-        """
-        self.rp = RandomParams()
-        self.owner = DummyOwner()
-
-    def test_sets_quantile_0(self):
-        """
-        Sets parameter to its minimum value at quantile 0.
-        """
-        rv = CustomRV([0, 2], [0.5, 0.5])
-        self.rp.add_param_rv(self.owner, "x", rv)
-        self.rp.set_quantiles(0)
-        assert self.owner._x == -1
-
-    def test_sets_quantile_1(self):
-        """
-        Sets parameter to its maximum value at quantile 1.
-        """
-        rv = CustomRV([0, 2], [0.5, 0.5])
-        self.rp.add_param_rv(self.owner, "x", rv)
-        self.rp.set_quantiles(1)
-        assert self.owner._x == 2
-
-    def test_sets_quantile_small(self):
-        """
-        Sets parameter to minimum support value at small quantile.
-        """
-        rv = CustomRV([0, 2], [0.5, 0.5])
-        self.rp.add_param_rv(self.owner, "x", rv)
-        self.rp.set_quantiles(0.01)
-        assert self.owner._x == 0
-
-    def test_sets_quantile_for_multiple_params(self):
-        """
-        Sets multiple parameters to their quantile values.
-        """
-        rv1 = CustomRV([0, 2], [0.5, 0.5])
-        rv2 = CustomRV([10, 14], [0.5, 0.5])
-        self.rp.add_param_rv(self.owner, "x", rv1)
-        self.rp.add_param_rv(self.owner, "y", rv2)
-        self.rp.set_quantiles(1)
-
-        assert self.owner._x == 2
-        assert self.owner._y == 14
-
-
-class TestSetRandomValues:
-    """
-    Tests for RandomParams.set_random_values method.
-    """
-
-    def setup_method(self):
-        """
-        Create fresh test instances before each test.
-        """
-        self.rp = RandomParams()
-        self.owner = DummyOwner()
-
-    def test_sets_random_value_in_support(self):
-        """
-        Sets parameter to a value from its support.
-        """
-        rv = CustomRV([0, 2], [0.5, 0.5])
-        self.rp.add_param_rv(self.owner, "x", rv)
-        self.rp.set_random_values()
-        assert self.owner._x in [0, 2]
-
-    def test_sets_different_random_values(self):
-        """
-        Sets different random values on successive calls.
-        """
-        rv = CustomRV([0, 2], [0.5, 0.5])
-        self.rp.add_param_rv(self.owner, "x", rv)
-
-        values = set()
-        for _ in range(10):
-            self.rp.set_random_values()
-            values.add(self.owner._x)
-
-        # Should have both values after 10 samples (very high probability)
-        assert len(values) == 2
-        assert values == {0, 2}
 
 
 class TestResetRngs:
@@ -570,11 +428,9 @@ class TestResetRngs:
         rv2 = CustomRV([1, 3], [0.5, 0.5])
         rv1_copy = rv1.copy()
         rv2_copy = rv2.copy()
-
         self.rp.add_param_rv(self.owner, "x", rv1)
         self.rp.add_param_rv(self.owner, "y", rv2)
         self.rp.set_random_values()
-
         assert rv1 != rv1_copy
         assert rv2 != rv2_copy
 
@@ -604,24 +460,77 @@ class TestApplyFunToAllParams:
         self.rp._apply_fun_to_all_params(lambda r: 99)
         assert self.owner._x == 99
 
+    def test_applies_function_using_rv_value(self):
+        """
+        Function receives the correct RV and uses its value.
+        """
+        rv = CustomRV([10, 12], [0.5, 0.5])
+        self.rp.add_param_rv(self.owner, "x", rv)
+        self.rp._apply_fun_to_all_params(lambda r: int(r.mean()))
+        assert self.owner._x == 11
+
     def test_applies_function_to_multiple_params(self):
         """
-        Applies function to multiple parameters.
+        Applies function to all parameters.
         """
         rv1 = CustomRV([0, 2], [0.5, 0.5])
         rv2 = CustomRV([10, 14], [0.5, 0.5])
         self.rp.add_param_rv(self.owner, "x", rv1)
         self.rp.add_param_rv(self.owner, "y", rv2)
         self.rp._apply_fun_to_all_params(lambda r: int(r.mean()))
-
         assert self.owner._x == 1
         assert self.owner._y == 12
 
-    def test_applies_with_custom_function(self):
+    def test_applies_function_to_nested_param(self):
         """
-        Applies custom function to parameters.
+        Applies function to nested parameter correctly.
         """
-        rv = CustomRV([0, 10], [0.5, 0.5])
+        rv = CustomRV([100, 102], [0.5, 0.5])
+        self.rp.add_param_rv(self.owner, "matrix[0][1]", rv)
+        self.rp._apply_fun_to_all_params(lambda r: 999)
+        assert self.owner._matrix[0][1] == 999
+        assert self.owner._matrix[0][0] == 1  # Original value
+
+
+class TestApplyFunToParam:
+    """
+    Tests for RandomParams._apply_fun_to_param method.
+    """
+
+    def setup_method(self):
+        """
+        Create fresh test instances before each test.
+        """
+        self.rp = RandomParams()
+        self.owner = DummyOwner()
+
+    def test_applies_function_to_specified_param(self):
+        """
+        Applies function to the specified parameter only.
+        """
+        rv1 = CustomRV([0, 2], [0.5, 0.5])
+        rv2 = CustomRV([10, 14], [0.5, 0.5])
+        self.rp.add_param_rv(self.owner, "x", rv1)
+        self.rp.add_param_rv(self.owner, "y", rv2)
+        self.rp._apply_fun_to_param(self.owner, "x", lambda r: 99)
+        assert self.owner._x == 99
+        assert self.owner._y == 6  # Original value, unchanged
+
+    def test_applies_function_using_rv_value(self):
+        """
+        Function receives the correct RV and uses its value.
+        """
+        rv = CustomRV([10, 12], [0.5, 0.5])
         self.rp.add_param_rv(self.owner, "x", rv)
-        self.rp._apply_fun_to_all_params(lambda r: int(r.mean()) * 2)
-        assert self.owner._x == 10
+        self.rp._apply_fun_to_param(self.owner, "x", lambda r: int(r.mean()))
+        assert self.owner._x == 11
+
+    def test_applies_function_to_nested_param(self):
+        """
+        Applies function to nested parameter correctly.
+        """
+        rv = CustomRV([100, 102], [0.5, 0.5])
+        self.rp.add_param_rv(self.owner, "matrix[0][1]", rv)
+        self.rp._apply_fun_to_param(self.owner, "matrix[0][1]", lambda r: 999)
+        assert self.owner._matrix[0][1] == 999
+        assert self.owner._matrix[0][0] == 1  # Original value
