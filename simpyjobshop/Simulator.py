@@ -1,10 +1,8 @@
 import time
-from typing import List
-
-import numpy as np
 
 from pyjobshop import Solution
 from simpyjobshop.RandomModel import RandomModel
+from simpyjobshop.SimResults import SimResults
 
 
 class Simulator:
@@ -13,19 +11,19 @@ class Simulator:
 
     Attributes
     ----------
-    rand_model
+    rand_model : RandomModel
         An independent RandomModel to be used for simulations.
-    solution
-        Representing the solution to be evaluated.
-    results
-        List of results from simulation runs.
+    solution : Solution
+        The solution to be evaluated.
+    results : SimResults
+        Container storing Result objects from simulation runs.
     """
 
     def __init__(self, rand_model: RandomModel, solution: Solution):
         self.rand_model = rand_model.copy()
         self.rand_model.reset_rngs()
         self.solution = solution
-        self.results: List[float] = []
+        self.results = SimResults()
 
     # TODO: Implement parallel_simulate()
     # def parallel_simulate(
@@ -73,14 +71,14 @@ class Simulator:
 
         Parameters
         ----------
-        num_sims
+        num_sims : int
             The number of simulation runs.
-        time_limit
-            Time limit in seconds, by default None which means no time limit.
-        num_workers
-            # workers used, by default None which equals all it can find.
-        display
-            Whether to display the solver output. Default ``False``.
+        time_limit : float, optional
+            Time limit in seconds. None means no time limit (default).
+        num_workers : int, optional
+            Number of workers to use. None uses all available (default).
+        display : bool, optional
+            Whether to display the solver output. Default is False.
         """
         start_time = time.time()
         for _ in range(num_sims):
@@ -92,7 +90,7 @@ class Simulator:
                 fix_solution=self.solution,
                 display=display,
             )
-            self.results.append(result.objective)
+            self.results.add_result(result)
 
     @staticmethod
     def time_limit_reached(
@@ -119,39 +117,3 @@ class Simulator:
         elapsed_time = time.time() - start_time
         remaining_time = time_limit - elapsed_time
         return remaining_time <= 0
-
-    @property
-    def num_sims(self) -> int:
-        """
-        Returns the number of simulation runs.
-
-        Returns
-        -------
-        int
-            The number of simulation runs.
-        """
-        return len(self.results)
-
-    @property
-    def mean(self) -> float:
-        """
-        Computes the mean of the simulation results.
-
-        Returns
-        -------
-        float
-            The mean of simulation results, or nan if no simulations were run.
-        """
-        return np.mean(self.results) if len(self.results) > 0 else np.nan
-
-    @property
-    def variance(self) -> float:
-        """
-        Computes the variance of the simulation results.
-
-        Returns
-        -------
-        float
-            The variance of simulation results, or nan if no sims. were run.
-        """
-        return np.var(self.results) if len(self.results) > 0 else np.nan

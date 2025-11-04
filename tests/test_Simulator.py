@@ -30,12 +30,16 @@ def test_simulate():
 
     simulator = Simulator(model, solution)
     simulator.simulate(10)
-
     results = simulator.results
-    assert len(results) == 10
-    assert np.mean(results) == 0.3  # Regression test
-    num_zeros = sum(np.array(results) == 0)
-    num_ones = sum(np.array(results) == 1)
+
+    assert results.num_results == 10
+    assert results.num_optimal == 10
+    assert results.mean == 0.3  # Regression test
+
+    # Get optimal objectives and check they're only 0s and 1s
+    objectives = results._get_optimal_objectives()
+    num_zeros = sum(objectives == 0)
+    num_ones = sum(objectives == 1)
     assert num_zeros + num_ones == 10
 
 
@@ -49,20 +53,22 @@ def test_simulate_reproducibility_and_independence():
     solution1 = model1.solve(display=False).best
     simulator1 = Simulator(model1, solution1)
     simulator1.simulate(10)
-    results1 = simulator1.results
+    objectives1 = simulator1.results._get_optimal_objectives()
 
     # Second simulation
     model2 = simple_random_model_with_job()
     solution2 = model2.solve(display=False).best
     simulator2 = Simulator(model2, solution2)
     simulator2.simulate(20)
-    results2 = simulator2.results
+    objectives2 = simulator2.results._get_optimal_objectives()
 
-    assert results1 == results2[:10]  # First 10 simulations should be the same
+    # First 10 simulations should be the same
+    assert np.array_equal(objectives1, objectives2[:10])
 
     # Now ensure the first simulator gets the same # simulations
     simulator1.simulate(10)
-    assert results1 == results2
+    objectives1_extended = simulator1.results._get_optimal_objectives()
+    assert np.array_equal(objectives1_extended, objectives2)
 
 
 def test_simulate_time_limit():
@@ -76,11 +82,12 @@ def test_simulate_time_limit():
 
     # Allow for no simulation
     simulator.simulate(num_sims=10**10, time_limit=0)
-    assert simulator.num_sims == 0
+    results = simulator.results
+    assert results.num_results == 0
 
     # Allow for one simulation (init_time < time_limit < one simulation)
     simulator.simulate(num_sims=10**10, time_limit=0.00001)
-    assert simulator.num_sims == 1
+    assert results.num_results == 1
 
 
 def test_simulate_display(capfd):
