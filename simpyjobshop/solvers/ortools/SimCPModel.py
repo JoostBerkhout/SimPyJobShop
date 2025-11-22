@@ -58,6 +58,15 @@ class SimCPModel(CPModel):
         Returns a mapper from resource indices to order of task indices.
         Non-present tasks are not included in the mapper.
 
+        This function caches the computed schedule on the provided
+        ``Solution`` instance in a new private attribute named
+        ``_schedule_per_resource`` to avoid repeated recomputation.
+        Storing the cache on the instance is a pragmatic decision that
+        avoids changing PyJobShop's Solution API. Callers that need a
+        fresh mapping must delete the attribute
+        (``del solution._schedule_per_resource``) before
+        calling this function again.
+
         Warnings:
 
         - In case resources can work on multiple tasks at the same time,
@@ -78,7 +87,18 @@ class SimCPModel(CPModel):
         -------
         dict[int, list[int]]
             Mapper from resource indices to the ordered list of task indices.
+
+        Notes
+        -----
+        The cache assumes the ``solution`` object is not mutated after
+        caching. If task times/presence change, callers should delete the
+        ``solution._schedule_per_resource`` attribute before calling this
+        function to force recomputation.
         """
+
+        # Return cached value if present.
+        if hasattr(solution, "_schedule_per_resource"):
+            return solution._schedule_per_resource
 
         schedule_per_resource: dict[int, list[int]] = defaultdict(list)
 
@@ -98,6 +118,9 @@ class SimCPModel(CPModel):
             )
             for task1, task2 in pairwise(schedule_per_resource[resource_idx]):
                 SimCPModel.ambiguous_task_order(solution, task1, task2)
+
+        # Cache the computed schedule on the solution for future calls.
+        solution._schedule_per_resource = schedule_per_resource
 
         return schedule_per_resource
 

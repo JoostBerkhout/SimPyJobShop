@@ -86,3 +86,31 @@ def test_find_schedule_per_resource():
     exp_schedule = {0: [0, 1]}  # this one is chosen (but could also be 1 -> 0)
     with pytest.warns(UserWarning, match="Ambiguous task order"):
         assert find_schedule_per_resource(sol) == exp_schedule
+
+
+def test_find_schedule_caching_behavior():
+    """
+    Test that find_schedule_per_resource caches the computed schedule on
+    the Solution instance as ``_schedule_per_resource`` and that deleting
+    the attribute forces recomputation (i.e., a new object is created).
+    """
+    sol = Solution([TaskData(0, [0], 0, 1), TaskData(1, [0], 1, 3)])
+
+    # First call computes and stores the schedule
+    first = find_schedule_per_resource(sol)
+    assert hasattr(sol, "_schedule_per_resource")
+    assert first is sol._schedule_per_resource
+
+    # Second call should return the same object (cached)
+    second = find_schedule_per_resource(sol)
+    assert second is first
+
+    # Deleting the attribute should force recomputation
+    del sol._schedule_per_resource
+    assert not hasattr(sol, "_schedule_per_resource")
+    third = find_schedule_per_resource(sol)
+    assert third == first
+    assert third is not first
+
+    # Clean up: ensure attribute present again
+    assert hasattr(sol, "_schedule_per_resource")
