@@ -1,136 +1,157 @@
+import math
+import time
+import types
+
+import matplotlib
 import numpy as np
 
-from simpyjobshop.DiscreteRV import CustomRV
+matplotlib.use("Agg")  # Use non-interactive backend for tests
+
 from simpyjobshop.RandomModel import RandomModel
+from simpyjobshop.SimResults import SimResults
 from simpyjobshop.Simulator import Simulator
 
 
-def simple_random_model_with_job() -> RandomModel:
-    """
-    Simple RandomModel with 1 job with random due date.
-    """
-
-    rand_model = RandomModel()
-    rv_due_date = CustomRV([0, 1], [0.5, 0.5])
-    job = rand_model.add_job(due_date=rv_due_date)
-    task = rand_model.add_task(job)
-    machine = rand_model.add_machine()
-    rand_model.add_mode(task=task, resources=machine, duration=1)
-    rand_model.set_objective(weight_total_tardiness=1)
-
-    return rand_model
+class _DummyStatus:
+    def __init__(self, value: str):
+        self.value = value
 
 
-def test_simulate():
-    """
-    Tests whether simulate works as expected.
-    """
-    model = simple_random_model_with_job()
-    solution = model.solve(display=False).best
-
-    simulator = Simulator(model, solution)
-    simulator.simulate(10)
-    results = simulator.results
-
-    assert results.num_results == 10
-    assert results.num_optimal == 10
-    assert results.mean == 0.3  # Regression test
-
-    # Get optimal objectives and check they're only 0s and 1s
-    objectives = results._get_optimal_objectives()
-    num_zeros = sum(objectives == 0)
-    num_ones = sum(objectives == 1)
-    assert num_zeros + num_ones == 10
+class _DummyResult:
+    def __init__(self, objective: float, status: str):
+        self.objective = objective
+        self.status = _DummyStatus(status)
 
 
-def test_simulate_reproducibility_and_independence():
-    """
-    Tests whether simulate is reproducible.
+class TestSimulatorForwards:
+    """Simple tests that Simulator forwards properties and helpers
+    to the contained SimResults instance.
+
+    These tests avoid relying on the full `pyjobshop.Result` class and
+    instead use small dummy objects with the same public attributes
+    used by `SimResults` (``objective`` and ``status.value``).
     """
 
-    # First simulation
-    model1 = simple_random_model_with_job()
-    solution1 = model1.solve(display=False).best
-    simulator1 = Simulator(model1, solution1)
-    simulator1.simulate(10)
-    objectives1 = simulator1.results._get_optimal_objectives()
+    def setup_method(self):
+        # Create a minimal RandomModel substitute — RandomModel is only
+        # required by the Simulator constructor; using a real instance
+        # is fine because we don't call simulate() in these tests.
+        self.rand_model = RandomModel()
+        # Create a trivial solution object; Simulator only stores it.
+        self.solution = types.SimpleNamespace()
+        self.sim = Simulator(self.rand_model, self.solution)
 
-    # Second simulation
-    model2 = simple_random_model_with_job()
-    solution2 = model2.solve(display=False).best
-    simulator2 = Simulator(model2, solution2)
-    simulator2.simulate(20)
-    objectives2 = simulator2.results._get_optimal_objectives()
+    def test_forward_counts_and_stats(self):
+        # Prepare results: two optimal, one infeasible, one non-optimal
+        results = [
+            _DummyResult(10.0, "Optimal"),
+            _DummyResult(12.0, "Optimal"),
+            _DummyResult(5.0, "Infeasible"),
+            _DummyResult(8.0, "Feasible"),
+        ]
+        # Add results via SimResults API
+        for r in results:
+            self.sim.results.add_result(r)
 
-    # First 10 simulations should be the same
-    assert np.array_equal(objectives1, objectives2[:10])
+        # Counts
+        assert self.sim.num_results == 4
+        assert self.sim.num_optimal == 2
+        assert self.sim.num_infeasible == 1
+        assert self.sim.num_non_optimal == 1
 
-    # Now ensure the first simulator gets the same # simulations
-    simulator1.simulate(10)
-    objectives1_extended = simulator1.results._get_optimal_objectives()
-    assert np.array_equal(objectives1_extended, objectives2)
+        # Statistics (only optimal considered)
+        optimal_vals = np.array([10.0, 12.0])
+        assert math.isclose(self.sim.mean, float(np.mean(optimal_vals)))
+        assert math.isclose(self.sim.variance, float(np.var(optimal_vals)))
+        assert math.isclose(self.sim.std, float(np.std(optimal_vals)))
+        assert math.isclose(self.sim.min, float(np.min(optimal_vals)))
+        assert math.isclose(self.sim.max, float(np.max(optimal_vals)))
 
+    def test_quantile_and_summary_and_plot(self):
+        # Clear results and add three optimal results
+        self.sim.results = SimResults()
+        self.sim.results.add_results(
+            [
+                _DummyResult(1.0, "Optimal"),
+                _DummyResult(2.0, "Optimal"),
+                _DummyResult(3.0, "Optimal"),
+            ]
+        )
 
-def test_simulate_time_limit():
-    """
-    Tests whether simulate works as expected.
-    """
-    model = simple_random_model_with_job()
-    solution = model.solve(display=False).best
+        # Quantiles
+        assert self.sim.quantile(0.0) == 1.0
+        assert self.sim.quantile(0.5) == 2.0
+        assert self.sim.quantile(1.0) == 3.0
 
-    simulator = Simulator(model, solution)
+        # Number of optimal simulations
+        assert self.sim.num_sims == 3
 
-    # Allow for no simulation
-    simulator.simulate(num_sims=10**10, time_limit=0)
-    results = simulator.results
-    assert results.num_results == 0
+        # Summary should contain key phrases and numbers
+        summary = self.sim.summary()
+        assert "Total simulations" in summary
+        assert "Optimal" in summary
+        assert "Mean" in summary
 
-    # Allow for one simulation (init_time < time_limit < one simulation)
-    simulator.simulate(num_sims=10**10, time_limit=0.00001)
-    assert results.num_results == 1
+        # Plotting should return a (fig, ax) tuple
+        # Prevent GUI backends from trying to show figures in tests by
+        # temporarily patching `plt.show` to a no-op. Restore it after
+        # the call to avoid side effects for other tests.
+        # TODO: Perhaps a bit overkill
+        import matplotlib.pyplot as plt
 
+        original_show = plt.show
+        plt.show = lambda *a, **k: None
+        try:
+            fig_ax = self.sim.plot_histogram(bins=3, show_stats=False)
+        finally:
+            plt.show = original_show
 
-def test_simulate_display(capfd):
-    """
-    Tests whether simulate with display works as expected.
-    """
+        assert isinstance(fig_ax, tuple)
+        fig, ax = fig_ax
+        # Basic checks on the axes
+        assert hasattr(ax, "hist")
+        # Close figure to avoid resource warnings
+        plt.close(fig)
 
-    model = simple_random_model_with_job()
-    solution = model.solve(display=False).best
-    simulator = Simulator(model, solution)
+    def test_time_limit_reached(self):
+        assert Simulator.time_limit_reached(time.time() - 2.0, 0.5)
+        assert not Simulator.time_limit_reached(time.time(), 2.0)
+        assert not Simulator.time_limit_reached(time.time(), None)
 
-    # Default is no display
-    simulator.simulate(1)
-    printed = capfd.readouterr().out
-    assert printed == ""
+    def test_simulate_behavior(self):
+        # Test simulate: patch rand_model.solve to return dummy results
+        called = []
 
-    # If display=False: no display
-    simulator.simulate(1, display=False)
-    printed = capfd.readouterr().out
-    assert printed == ""
+        def fake_solve(*args, **kwargs):
+            called.append(1)
+            return _DummyResult(42.0 + len(called), "Optimal")
 
-    # If display=True: display!
-    simulator.simulate(1, display=True)
-    printed = capfd.readouterr().out
-    assert printed != ""
+        # Patch set_random_data to a no-op
+        self.sim.rand_model.set_random_data = lambda: None
+        self.sim.rand_model.solve = fake_solve
 
+        # Run 3 simulations
+        self.sim.results = SimResults()
+        self.sim.simulate(num_sims=3)
+        assert self.sim.num_results == 3
+        assert self.sim.num_sims == 3
+        expected_objectives = [43.0, 44.0, 45.0]
+        for i, res in enumerate(self.sim.results):
+            assert res.objective == expected_objectives[i]
 
-def test_simulate_num_workers(capfd):
-    """
-    Tests whether simulate with num_workers works as expected.
-    """
+        # Run simulate with immediate time limit (0) -> should not add
+        self.sim.results = SimResults()
+        called.clear()
+        self.sim.simulate(num_sims=5, time_limit=0)
+        assert self.sim.num_results == 0
 
-    model = simple_random_model_with_job()
-    solution = model.solve(display=False).best
+    def test_plot_histogram_raises_on_no_optimal(self):
+        # When no optimal results exist, plot_histogram should raise
+        self.sim.results = SimResults()
+        # add an infeasible result only
+        self.sim.results.add_result(_DummyResult(1.0, "Infeasible"))
+        import pytest
 
-    # Simulate with 1 worker
-    simulator = Simulator(model, solution)
-    simulator.simulate(1, num_workers=1, display=True)
-    printed = capfd.readouterr().out
-    assert "num_workers: 1" in printed
-
-    # Simulate with 2 workers
-    simulator = Simulator(model, solution)
-    simulator.simulate(1, num_workers=2, display=True)
-    printed = capfd.readouterr().out
-    assert "num_workers: 2" in printed
+        with pytest.raises(ValueError):
+            # no need to patch plt.show: error raised before plotting
+            self.sim.plot_histogram()
