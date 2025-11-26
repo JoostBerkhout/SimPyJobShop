@@ -23,9 +23,9 @@ from pyjobshop.ProblemData import (
     StartBeforeEnd,
     StartBeforeStart,
 )
-from simpyjobshop import solve
 from simpyjobshop.DiscreteRV import DiscreteRV
 from simpyjobshop.RandomParams import RandomParams
+from simpyjobshop.solve import solve
 
 T = TypeVar("T")  # Represents a PyJobShop object type
 S = TypeVar("S")  # Generic type: input type must match output type

@@ -1,56 +1,26 @@
 import time
-from dataclasses import dataclass
-from typing import Any, Callable, Dict, Iterator, List, Optional
+from typing import Iterator, List
 
 from pyjobshop import Solution
-from simpyjobshop.Simulator import Simulator
+from simpyjobshop.simheuristics.EliteSolution import EliteSolution
 from simpyjobshop.solvers.ortools import SimCPModel
 
 
-@dataclass
-class EliteSolution:
-    """
-    Represents a solution with associated simulator, objective, and metadata.
-    TODO: Simulator already represents a solution and its simulator.
-
-    Attributes
-    ----------
-    solution : Solution
-        The solution object.  TODO: Simulator also contains the solution?
-    simulator : Simulator
-        The simulator associated with the solution.
-    objective : float
-        The objective value of the solution. TODO: Ambiguous of which DCOP
-    schedule : dict[int, list[int]]
-        A dictionary mapping resource indices to scheduled task indices, resp.
-    metadata : Dict[str, Any]
-        Additional attributes of the solution (e.g., lower bounds).
-    """
-
-    solution: Solution
-    simulator: Simulator
-    objective: float
-    schedule: dict[int, list[int]]
-    metadata: Dict[str, Any]  # TODO: Do we need this?
-
-
 class EliteSet:
-    """
-    Manages a set of elite solutions.
+    """Manages a set of elite solutions.
 
     Notes
     -----
     - Solutions are not required to be unique.
-    - Insertion order may change (e.g., after keep_top_n).
+    - Insertion order may change (e.g., after :meth:`keep_top_n`).
 
     Attributes
     ----------
-    _solutions : List[EliteSolution]
+    _solutions : List[simpyjobshop.simheuristics.EliteSolution.EliteSolution]
         A list of elite solutions.
     """
 
     def __init__(self) -> None:
-        # TODO: Perhaps add RandomModel? And perhaps max_size?
         self._solutions: List[EliteSolution] = []
 
     def __iter__(self) -> Iterator[EliteSolution]:
@@ -62,104 +32,68 @@ class EliteSet:
     def __getitem__(self, idx: int) -> EliteSolution:
         return self._solutions[idx]
 
-    def add(
-        self,
-        solution: Solution,
-        simulator: Simulator,
-        objective: float,
-        schedule: Optional[dict[int, list[int]]] = None,
-        **metadata: Any,
-    ):
+    def add(self, elite_solution: EliteSolution):
         """
-        Adds a new solution.
+        Adds a new elite solution.
 
-        TODO: Perhaps as args: Results and Simulator only?
+        Parameters
+        ----------
+        elite_solution : EliteSolution
+            The elite solution to add.
+        """
+        self._solutions.append(elite_solution)
+
+    def is_new_schedule(self, solution: Solution) -> bool:
+        """
+        Checks if the schedule of the given solution is new.
 
         Parameters
         ----------
         solution : Solution
-            The solution object to add.
-        simulator : Simulator
-            The simulator associated with the solution.
-        objective : float
-            The objective value of the solution.
-        schedule : Optional[dict[int, list[int]]]
-            Maps resource indices to scheduled task indices.
-        **metadata : Any
-            Additional metadata for the solution.
-        """
-        if schedule is None:
-            schedule = SimCPModel.find_schedule_per_resource(solution)
-
-        self._solutions.append(
-            EliteSolution(
-                solution=solution,
-                simulator=simulator,
-                objective=objective,
-                schedule=schedule,
-                metadata=metadata,
-            )
-        )
-
-    def is_new_schedule(self, schedule: Dict[int, list[int]]) -> bool:
-        """
-        Checks if schedule is new.
-
-        Parameters
-        ----------
-        schedule : Dict[int, list[int]]
-            Maps resource indices to scheduled task indices.
+            The solution to check.
 
         Returns
         -------
         bool
-            True if the schedule is new, otherwise False.
+            True if the schedule is not already in the elite set.
         """
-        return all(schedule != sol.schedule for sol in self)
+        schedule = SimCPModel.find_schedule_per_resource(solution)
+        return all(sol.schedule != schedule for sol in self)
 
-    def _get_sort_key(self) -> Callable[[EliteSolution], float]:
+    def remove_worst_mean_solution(self):
         """
-        Returns a key function to rank solutions based on objective type.
+        Remove the elite solution with the largest mean objective.
 
-        Comparing is only meaningful if all solutions are simulated or when
-        none of them are simulated.
-
-        Returns
-        -------
-        Callable
-            A function used to compare solutions.
+        If the set is empty, this method does nothing.
         """
-        if self.all_simulated():
+        if not self._solutions:
+            return
+        worst = max(self._solutions, key=lambda sol: sol.mean)
+        self._solutions.remove(worst)
 
-            def _sort_key(sol: EliteSolution) -> float:
-                return sol.simulator.mean
-        elif self.none_simulated():
+    def keep_top_n(self, n: int) -> None:
+        """Keep only the top-``n`` elite solutions by mean objective.
 
-            def _sort_key(sol: EliteSolution) -> float:
-                return sol.objective
-        else:
-            raise Exception("All or none of the solutions must be simulated.")
-        return _sort_key
-
-    def keep_top_n(self, n: int):
-        """
-        Keeps only the top-n elite solutions with the lowest mean or
-        deterministic objective.
+        Solutions are ranked in ascending order of
+        :attr:`EliteSolution.mean`. If the number of stored elite
+        solutions is less than or equal to ``n``, the set is left
+        unchanged. When there are exactly ``n + 1`` solutions, this
+        method removes only the worst one via
+        :meth:`remove_worst_mean_solution`.
 
         Parameters
         ----------
         n : int
-            The maximum number of solutions to retain.
+            Maximum number of solutions to retain.
         """
         if len(self) <= n:
             return
 
-        sort_key = self._get_sort_key()
         if len(self) == n + 1:
-            worst_sol = max(self._solutions, key=sort_key)
-            self._solutions.remove(worst_sol)
+            self.remove_worst_mean_solution()
+            return
 
-        self._solutions.sort(key=sort_key)
+        self._solutions.sort(key=lambda sol: sol.mean)
         self._solutions = self._solutions[:n]
 
     def get_best_mean_solution(self) -> EliteSolution:
@@ -174,7 +108,7 @@ class EliteSet:
             The best-performing elite solution.
         """
         assert self.all_simulated()
-        return min(self._solutions, key=lambda sol: sol.simulator.mean)
+        return min(self._solutions, key=lambda sol: sol.mean)
 
     def get_worst_mean_solution(self) -> EliteSolution:
         """
@@ -188,18 +122,7 @@ class EliteSet:
             The worst-performing elite solution.
         """
         assert self.all_simulated()
-        return max(self._solutions, key=lambda sol: sol.simulator.mean)
-
-    def get_best_deterministic_solution(self) -> EliteSolution:
-        """
-        Returns best solution based on deterministic objective value.
-
-        Returns
-        -------
-        EliteSolution
-            The best-performing elite solution.
-        """
-        return min(self._solutions, key=lambda sol: sol.objective)
+        return max(self._solutions, key=lambda sol: sol.mean)
 
     def print_summary(self):
         """Prints a summary of the elite set."""
@@ -208,187 +131,51 @@ class EliteSet:
             sim = sol.simulator
             print(
                 f"Solution id: {id(sol.solution)} | "
-                f"Objective: {sol.objective:.2f} | "
                 f"Num sims: {sim.num_sims} | "
                 f"Mean: {sim.mean:.2f} | "
                 f"Var: {sim.variance:.2f} | "
-                f"Metadata: {sol.metadata}"
+                f"Meta: {sol.meta_data}"
             )
 
     def all_simulated(self) -> bool:
         """Returns True if all solutions are simulated."""
-        # TODO: I do not like the long chaining here.
-        return all(sol.simulator.num_sims > 0 for sol in self)
+        return all(sol.num_sims > 0 for sol in self)
 
-    def none_simulated(self) -> bool:
-        """Returns True if none of the solutions are simulated."""
-        return all(sol.simulator.num_sims == 0 for sol in self)
-
-    def simulate_to_num_sims(
-        self, num_sims: int, time_limit: Optional[float] = None
-    ):
+    def simulate_to_num_sims(self, num_sims: int):
         """
         Ensures all solutions are simulated up to the given number.
 
         Parameters
         ----------
         num_sims : int
-            The number of simulations each solution should have.
-        time_limit : float, optional
-            Max time allowed for simulation (in seconds).
-            If None, there is no time constraint.
-
-        Notes
-        -----
-        - Only solutions with < `num_sims` simulations will be simulated.
-        - The remaining time is passed to each simulator.
+            Target number of simulations per solution.
         """
-        start_time = time.time()
-        remaining_time = None
-
         for sol in self:
-            current_num_sims = sol.simulator.num_sims
-            if current_num_sims < num_sims:
-                if time_limit is not None:
-                    time_spent = time.time() - start_time
-                    if time_spent >= time_limit:
-                        return
-                    remaining_time = max(time_limit - time_spent, 0.0)
-                extra_sims = num_sims - current_num_sims
-                sol.simulator.simulate(extra_sims, remaining_time)
+            extra_sims = num_sims - sol.num_sims
+            if extra_sims > 0:
+                sol.simulate(extra_sims)
 
     def simulate_to_time_limit(self, time_limit: float):
-        """
-        Simulates solutions until the time limit is reached.
+        """Simulate elites in rounds until a time limit is approximately hit.
+
+        The method increases the common simulation target by one in each
+        round and calls :meth:`simulate_to_num_sims` so that all elites
+        catch up to this target.  The wall-clock time is checked only
+        between rounds, so the actual runtime may exceed ``time_limit``.
 
         Parameters
         ----------
         time_limit : float
-            Max time allowed for simulation (in seconds).
-
-        Notes
-        -----
-        - Adds one simulation at a time in round-robin fashion.
-        - Remaining time is passed to each simulator.
+            Approximate time allowed for simulation (in seconds).
         """
 
         start_time = time.time()
-        max_num_sims = max(sol.simulator.num_sims for sol in self)
+        max_num_sims = max(sol.num_sims for sol in self) + 1
         time_spent = time.time() - start_time
 
         while time_spent < time_limit:
-            remaining_time = max(time_limit - time_spent, 0.0)
-            self.simulate_to_num_sims(max_num_sims, remaining_time)
+            self.simulate_to_num_sims(max_num_sims)
             max_num_sims += 1
             time_spent = time.time() - start_time
 
-    # TODO: Fix parallel simulation methods.
-    # def parallel_simulate_to_num_sims(
-    #     self,
-    #     num_sims: int,
-    #     num_workers: int,
-    #     time_limit: float | None = None,
-    #     ) -> None:
-    #     """
-    #     Ensures all solutions are simulated in parallel up to the given
-    #     number.
-    #
-    #     Parameters
-    #     ----------
-    #     num_sims : int
-    #         The number of simulations each solution should have.
-    #     num_workers : int
-    #         Number of parallel workers.
-    #     time_limit : float, optional
-    #         Max time allowed for simulation (in seconds).
-    #
-    #     Notes
-    #     -----
-    #     - Only solutions with < `num_sims` simulations are processed.
-    #     - Remaining time is fixed before dispatch, not updated during
-    #     execution. All workers receive the same time_limit, so if tasks run
-    #     in
-    #     multiple rounds (due to limited num_workers), later tasks may exceed
-    #     the intended limit.
-    #     """
-    #
-    #     args_list = []
-    #     sol_list = []
-    #
-    #     for sol in self._solutions:
-    #         current_num_sims = sol.simulator.num_sims
-    #         if current_num_sims < num_sims:
-    #             extra_sims = num_sims - current_num_sims
-    #             args = (sol.simulator, extra_sims, time_limit)
-    #             args_list.append(args)
-    #             sol_list.append(sol)  # corresponding solution
-    #
-    #     simulators = process_map(
-    #         self._simulate_wrapper,
-    #         args_list,
-    #         max_workers=num_workers,
-    #         )
-    #
-    #     for sol, sim in zip(sol_list, simulators, strict=True):
-    #         sol.simulator = sim
-    #
-    # def parallel_simulate_to_time_limit(
-    #     self,
-    #     time_limit: float,
-    #     num_workers: int,
-    #     setup_time_process_map: Optional[float] = None,
-    #     ) -> None:
-    #     """
-    #     All solutions are simulated in parallel till given time limit.
-    #
-    #     Parameters
-    #     ----------
-    #     time_limit : float
-    #         Max time allowed for simulation (in seconds).
-    #     num_workers : int
-    #         Number of parallel workers.
-    #     setup_time_process_map : float, optional
-    #         Time to set up process_map (in seconds).
-    #     """
-    #
-    #     args_list = []
-    #     sol_list = []
-    #     num_map_loops = math.ceil(len(self._solutions) / num_workers)
-    #     if setup_time_process_map is None:
-    #         setup_time_process_map = 0.0
-    #     net_time_limit = time_limit - setup_time_process_map
-    #     worker_time_limit = net_time_limit / num_map_loops
-    #     inf = 10**18
-    #
-    #     for sol in self._solutions:
-    #         args = (sol.simulator, inf, worker_time_limit)
-    #         args_list.append(args)
-    #         sol_list.append(sol)  # corresponding solution
-    #
-    #     simulators = process_map(
-    #         self._simulate_wrapper,
-    #         args_list,
-    #         max_workers=num_workers,
-    #         )
-    #
-    #     for sol, sim in zip(sol_list, simulators, strict=False):
-    #         sol.simulator = sim
-    #
-    # @staticmethod
-    # def _simulate_wrapper(args: tuple) -> Simulator:
-    #     """
-    #     Helper for parallel simulation of a single simulator.
-    #
-    #     Parameters
-    #     ----------
-    #     args : tuple
-    #         A tuple of (simulator, extra_sims, time_limit).
-    #
-    #     Notes
-    #     -----
-    #     - Since process_map makes a copy of simulator, the original simulator
-    #     is not modified. Therefore, the simulator needs to be returned.
-    #     """
-    #     simulator, extra_sims, time_limit = args
-    #     simulator.simulate(extra_sims, time_limit=time_limit)
-    #     return simulator
+    # TODO: Parallel simulation?
