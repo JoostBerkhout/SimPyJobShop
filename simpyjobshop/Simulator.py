@@ -29,11 +29,10 @@ class Simulator:
         self,
         num_sims: int,
         time_limit: float | None = None,
-        num_workers: int | None = None,
+        num_workers: int = 1,
         display: bool = False,
     ):
-        """
-        Simulates a solution's performance and stores the results.
+        """Simulates a solution's performance and stores the results.
 
         Parameters
         ----------
@@ -42,7 +41,11 @@ class Simulator:
         time_limit : float, optional
             Time limit in seconds. None means no time limit (default).
         num_workers : int, optional
-            Number of workers to use. None uses all available (default).
+            Number of workers to use. Defaults to 1, which turned out to
+            be faster than using more workers in preliminary
+            experiments; see
+            d-krupke.github.io/cpsat-primer/05_parameters.html#parallelization
+            for details.
         display : bool, optional
             Whether to display the solver output. Default is False.
         """
