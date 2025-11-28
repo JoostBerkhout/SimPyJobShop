@@ -22,10 +22,13 @@ class SimResults:
     """
 
     def __init__(self):
-        """
-        Initializes an empty SimResults container.
-        """
         self.results: List[Result] = []
+
+    def __iter__(self):
+        """
+        Iterate over stored Result objects.
+        """
+        return iter(self.results)
 
     def add_result(self, result: Result):
         """

@@ -1,9 +1,10 @@
 import math
 import time
-import types
 
 import matplotlib
 import numpy as np
+
+from pyjobshop import Solution
 
 matplotlib.use("Agg")  # Use non-interactive backend for tests
 
@@ -37,8 +38,7 @@ class TestSimulatorForwards:
         # required by the Simulator constructor; using a real instance
         # is fine because we don't call simulate() in these tests.
         self.rand_model = RandomModel()
-        # Create a trivial solution object; Simulator only stores it.
-        self.solution = types.SimpleNamespace()
+        self.solution = Solution([])
         self.sim = Simulator(self.rand_model, self.solution)
 
     def test_forward_counts_and_stats(self):

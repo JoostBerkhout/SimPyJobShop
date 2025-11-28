@@ -2,7 +2,7 @@ import re
 from collections import defaultdict
 from typing import Callable, Sequence
 
-from simpyjobshop import DiscreteRV
+from simpyjobshop.DiscreteRV import DiscreteRV
 
 
 class RandomParams:

@@ -26,6 +26,7 @@ from pyjobshop.ProblemData import (
 from simpyjobshop.DiscreteRV import DiscreteRV
 from simpyjobshop.RandomParams import RandomParams
 from simpyjobshop.solve import solve
+from simpyjobshop.solvers.ortools import SimCPModel
 
 T = TypeVar("T")  # Represents a PyJobShop object type
 S = TypeVar("S")  # Generic type: input type must match output type
@@ -43,22 +44,34 @@ class RandomModel(Model):
         super().__init__()
         self._random_params = RandomParams()
 
-    def __eq__(self, other: object) -> bool:
+    def copy_for_fixed_solution(self, solution: Solution) -> "RandomModel":
         """
-        Check if two RandomModel instances are equal.
-        """
-        if not isinstance(other, RandomModel):
-            raise TypeError(f"Cannot compare RandomModel with {type(other)}.")
-        if not self._pyjobshop_entities_equal(other):
-            return False
-        if not self._random_params_equal(other):
-            return False
-        return True
+        Return a reduced copy of the model consistent with a fixed solution.
 
-    def copy(self) -> "RandomModel":
-        """
-        Returns a deep copy of the RandomModel.
+        The returned :class:`RandomModel` contains only the parts of the
+        original model that are relevant for the given
+        :class:`pyjobshop.Solution`: jobs, resources, all present tasks, and
+        the modes selected in ``solution``. Constraints and random parameters
+        are rebuilt only for those tasks and modes that appear in the
+        solution's schedule.
 
+        This is useful for simulation or analysis of a single fixed
+        solution, without keeping unused optional tasks or alternative
+        modes.
+
+        Parameters
+        ----------
+        solution : Solution
+            A feasible solution whose chosen modes and schedule define the
+            reduced model.
+
+        Returns
+        -------
+        RandomModel
+            A new random model that is behaviorally equivalent to the
+            original model for the given solution.
+
+        TODO: Perhaps warning concerning project scheduling?
         TODO: Can DRY below be removed?
         """
 
@@ -100,7 +113,15 @@ class RandomModel(Model):
             new_param_rvs = copy_params_rvs(resource)
             new_params.add_params_rvs(new_resource, new_param_rvs)
 
-        for task in self.tasks:
+        new_task_idx = {}
+        new_mode_idx = {}
+        sol_tasks = solution.tasks
+        for task_idx, task in enumerate(self.tasks):
+            if not sol_tasks[task_idx].present:
+                continue
+
+            # Add task to new model
+            new_task_idx[task_idx] = len(new_model.tasks)
             new_task = new_model.add_task(
                 new_model.jobs[task.job] if task.job is not None else None,
                 task.earliest_start,
@@ -109,14 +130,17 @@ class RandomModel(Model):
                 task.latest_end,
                 task.allow_idle,
                 task.allow_breaks,
-                task.optional,
+                optional=False,  # Since task is present in solution
                 name=task.name,
             )
             new_params.add_params_rvs(new_task, copy_params_rvs(task))
 
-        for mode in self.modes:
+            # Add chosen mode to the new model
+            chosen_mode_idx = sol_tasks[task_idx].mode
+            mode = self.modes[chosen_mode_idx]
+            new_mode_idx[chosen_mode_idx] = len(new_model.modes)
             new_mode = new_model.add_mode(
-                new_model.tasks[mode.task],
+                new_task,
                 [new_model.resources[res] for res in mode.resources],
                 mode.duration,
                 mode.demands,
@@ -128,53 +152,56 @@ class RandomModel(Model):
         tasks = new_model.tasks
         m = new_model
 
+        # Fix order
+        schedule_per_resource = SimCPModel.find_schedule_per_resource(solution)
+        for sched in schedule_per_resource.values():
+            for old_idx1, old_idx2 in zip(sched[:-1], sched[1:], strict=True):
+                task1 = m.tasks[new_task_idx[old_idx1]]  # Must exist
+                task2 = m.tasks[new_task_idx[old_idx2]]  # Must exist
+                m.add_end_before_start(task1, task2)
+
         for sbs in self.constraints.start_before_start:
-            idx1, idx2, delay = sbs
+            old_idx1, old_idx2, delay = sbs
+            idx1 = new_task_idx.get(old_idx1)
+            idx2 = new_task_idx.get(old_idx2)
+            if None in (idx1, idx2):
+                continue
             new_sbs = m.add_start_before_start(tasks[idx1], tasks[idx2], delay)
             new_params.add_params_rvs(new_sbs, copy_params_rvs(sbs))
 
         for sbe in self.constraints.start_before_end:
-            idx1, idx2, delay = sbe
+            old_idx1, old_idx2, delay = sbe
+            idx1 = new_task_idx.get(old_idx1)
+            idx2 = new_task_idx.get(old_idx2)
+            if None in (idx1, idx2):
+                continue
             new_sbe = m.add_start_before_end(tasks[idx1], tasks[idx2], delay)
             new_params.add_params_rvs(new_sbe, copy_params_rvs(sbe))
 
         for ebs in self.constraints.end_before_start:
-            idx1, idx2, delay = ebs
+            old_idx1, old_idx2, delay = ebs
+            idx1 = new_task_idx.get(old_idx1)
+            idx2 = new_task_idx.get(old_idx2)
+            if None in (idx1, idx2):
+                continue
             new_ebs = m.add_end_before_start(tasks[idx1], tasks[idx2], delay)
             new_params.add_params_rvs(new_ebs, copy_params_rvs(ebs))
 
         for ebe in self.constraints.end_before_end:
-            idx1, idx2, delay = ebe
+            old_idx1, old_idx2, delay = ebe
+            idx1 = new_task_idx.get(old_idx1)
+            idx2 = new_task_idx.get(old_idx2)
+            if None in (idx1, idx2):
+                continue
             new_ebe = m.add_end_before_end(tasks[idx1], tasks[idx2], delay)
             new_params.add_params_rvs(new_ebe, copy_params_rvs(ebe))
 
-        for ir in self.constraints.identical_resources:
-            idx1, idx2 = ir
-            new_ir = m.add_identical_resources(tasks[idx1], tasks[idx2])
-            new_params.add_params_rvs(new_ir, copy_params_rvs(ir))
-
-        for dr in self.constraints.different_resources:
-            idx1, idx2 = dr
-            new_dr = m.add_different_resources(tasks[idx1], tasks[idx2])
-            new_params.add_params_rvs(new_dr, copy_params_rvs(dr))
-
-        for con in self.constraints.consecutive:
-            idx1, idx2 = con
-            new_con = m.add_consecutive(tasks[idx1], tasks[idx2])
-            new_params.add_params_rvs(new_con, copy_params_rvs(con))
-
-        for sseq in self.constraints.same_sequence:
-            res_idx1, res_idx2, task_idcs1, task_idcs2 = sseq
-            new_sseq = new_model.add_same_sequence(
-                resources[res_idx1],
-                resources[res_idx2],
-                [tasks[idx] for idx in task_idcs1] if task_idcs1 else None,
-                [tasks[idx] for idx in task_idcs2] if task_idcs2 else None,
-            )
-            new_params.add_params_rvs(new_sseq, copy_params_rvs(sseq))
-
         for setup in self.constraints.setup_times:
-            res_idx, idx1, idx2, duration = setup
+            res_idx, old_idx1, old_idx2, duration = setup
+            idx1 = new_task_idx.get(old_idx1)
+            idx2 = new_task_idx.get(old_idx2)
+            if None in (idx1, idx2):
+                continue
             new_setup = new_model.add_setup_time(
                 machine=resources[res_idx],  # type: ignore
                 task1=tasks[idx1],
@@ -182,37 +209,6 @@ class RandomModel(Model):
                 duration=duration,
             )
             new_params.add_params_rvs(new_setup, copy_params_rvs(setup))
-
-        for md in self.constraints.mode_dependencies:
-            mode1, modes2 = md
-            new_md = new_model.add_mode_dependency(
-                new_model.modes[mode1], [new_model.modes[m] for m in modes2]
-            )
-            new_params.add_params_rvs(new_md, copy_params_rvs(md))
-
-        for saon in self.constraints.select_all_or_none:
-            task_idcs, condition_idx = saon
-            new_saon = new_model.add_select_all_or_none(
-                [tasks[idx] for idx in task_idcs],
-                tasks[condition_idx] if condition_idx is not None else None,
-            )
-            new_params.add_params_rvs(new_saon, copy_params_rvs(saon))
-
-        for salo in self.constraints.select_at_least_one:
-            task_idcs, condition_idx = salo
-            new_salo = new_model.add_select_at_least_one(
-                [tasks[idx] for idx in task_idcs],
-                tasks[condition_idx] if condition_idx is not None else None,
-            )
-            new_params.add_params_rvs(new_salo, copy_params_rvs(salo))
-
-        for seo in self.constraints.select_exactly_one:
-            task_idcs, condition_idx = seo
-            new_seo = new_model.add_select_exactly_one(
-                [tasks[idx] for idx in task_idcs],
-                tasks[condition_idx] if condition_idx is not None else None,
-            )
-            new_params.add_params_rvs(new_seo, copy_params_rvs(seo))
 
         new_model.set_objective(
             weight_makespan=self.objective.weight_makespan,
@@ -500,7 +496,6 @@ class RandomModel(Model):
         display: bool = True,
         num_workers: int | None = None,
         initial_solution: Solution | None = None,
-        fix_solution: Solution | None = None,
         exclude_solutions: list[Solution] | None = None,
         callback: object | None = None,
         **kwargs,
@@ -520,6 +515,7 @@ class RandomModel(Model):
             The time limit for the solver in seconds. Default ``float('inf')``.
         display
             Whether to display the solver output. Default ``True``.
+            TODO: Default to False?
         num_workers
             The number of workers to use for parallel solving. If not
             specified, the default of the selected solver is used, which is
@@ -527,8 +523,6 @@ class RandomModel(Model):
         initial_solution
             An initial solution to start the solver from. Default is no
             solution.
-        fix_solution
-            A solution to fix the model to. Default is no solution.
         exclude_solutions
             A list of solutions to exclude from the model. Default is none.
         callback
@@ -549,7 +543,6 @@ class RandomModel(Model):
             display,
             num_workers,
             initial_solution,
-            fix_solution,
             exclude_solutions,
             callback,
             **kwargs,
@@ -723,52 +716,6 @@ class RandomModel(Model):
         bound = sig.bind_partial(*args, **kwargs)
         bound.apply_defaults()  # Perhaps optional depending on use case
         return bound.arguments
-
-    def _pyjobshop_entities_equal(self, other: "RandomModel") -> bool:
-        """
-        Returns True if all PyJobShop entities are equal, False else.
-        """
-        if self.jobs != other.jobs:
-            return False
-        if self.resources != other.resources:
-            return False
-        if self.tasks != other.tasks:
-            return False
-        if self.modes != other.modes:
-            return False
-        if self.constraints != other.constraints:
-            return False
-        if self.objective != other.objective:
-            return False
-        return True
-
-    def _random_params_equal(self, other: "RandomModel") -> bool:
-        """
-        Returns True if all RandomParams are equal, False else. Assumes
-        that all PyJobShop entities are already equal, i.e.,
-        self._pyjobshop_entities_equal() is called and has returned True.
-        """
-        pyjobshop_entity_attrs = [
-            "jobs",
-            "tasks",
-            "resources",
-            "modes",
-            "constraints.start_before_start",
-            "constraints.start_before_end",
-            "constraints.end_before_start",
-            "constraints.end_before_end",
-            "constraints.setup_times",
-        ]
-        for entity_attr in pyjobshop_entity_attrs:
-            entities1 = self.deep_getattr(self, entity_attr)
-            entities2 = self.deep_getattr(other, entity_attr)
-            for entity1, entity2 in zip(entities1, entities2, strict=True):
-                rvs1 = self._random_params.get_params_rvs(entity1)
-                rvs2 = other._random_params.get_params_rvs(entity2)
-                if rvs1 != rvs2:
-                    return False
-
-        return True
 
     @staticmethod
     def deep_getattr(obj, attr_path: str):

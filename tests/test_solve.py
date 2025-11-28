@@ -10,56 +10,6 @@ from tests.example_problems import (
 )
 
 
-def test_fix_solution_one_machine():
-    """
-    Tests if fix_solution() correctly fixes a solution for one machine.
-    """
-
-    rand_model = one_machine_with_setup()
-    result = rand_model.solve(display=False)
-    assert result.status.value == "Optimal"
-    assert result.objective == 3
-    assert result.best.tasks[0] == TaskData(0, [0], 0, 1)
-    assert result.best.tasks[1] == TaskData(1, [0], 1, 3)
-
-    # Create worst solution task2 -> task1 (with setup time)
-    task1 = TaskData(mode=0, resources=[0], start=12, end=13)
-    task2 = TaskData(mode=1, resources=[0], start=0, end=2)
-    solution = Solution(tasks=[task1, task2])
-
-    # Solve again while fixing solution
-    result2 = rand_model.solve(fix_solution=solution, display=False)
-    assert result2.status.value == "Optimal"
-    assert result2.objective == 13
-    assert result2.best.tasks[0] == task1
-    assert result2.best.tasks[1] == task2
-
-
-def test_fix_solution_two_machines():
-    """
-    Tests if fix_solution() correctly fixes a solution for multiple machines.
-    """
-
-    rand_model = two_machines_with_setup()
-    result = rand_model.solve(display=False)
-    assert result.status.value == "Optimal"
-    assert result.objective == 3
-    assert result.best.tasks[0] == TaskData(0, [0], 0, 1)
-    assert result.best.tasks[1] == TaskData(2, [0], 1, 3)
-
-    # Create worst solution task2 -> task1 (with setup time)
-    task1 = TaskData(mode=1, resources=[1], start=30, end=40)
-    task2 = TaskData(mode=3, resources=[1], start=0, end=20)
-    solution = Solution(tasks=[task1, task2])
-
-    # Solve again while fixing solution
-    result2 = rand_model.solve(fix_solution=solution, display=False)
-    assert result2.status.value == "Optimal"
-    assert result2.objective == 40
-    assert result2.best.tasks[0] == task1
-    assert result2.best.tasks[1] == task2
-
-
 def test_solve_exclude_solutions_one_machine():
     """
     Tests solve where solutions are excluded.
@@ -197,8 +147,9 @@ def test_fix_and_exclude_same_solution():
     task2 = TaskData(mode=1, resources=[0], start=0, end=2)
     solution = Solution(tasks=[task1, task2])
 
-    result = rand_model.solve(
-        display=False, fix_solution=solution, exclude_solutions=[solution]
+    model_fixed_solution = rand_model.copy_for_fixed_solution(solution)
+    result = model_fixed_solution.solve(
+        display=False, exclude_solutions=[solution]
     )
     assert result.status.value == "Infeasible"
 
@@ -223,21 +174,19 @@ def test_log_solve(capfd):
 
     rand_model.solve(
         display=True,
-        fix_solution=solution,
         exclude_solutions=[solution],
         initial_solution=solution,
         callback=DummyCallback(),
     )
     printed = capfd.readouterr().out
-    assert "A given solution will be fixed" in printed
     assert "solution(s) will be excluded" in printed
     assert "Initial solution provided for warm start" in printed
     assert "A callback of type" in printed
     assert "DummyCallback" in printed
 
-    rand_model.solve(
+    model_fixed_solution = rand_model.copy_for_fixed_solution(solution)
+    model_fixed_solution.solve(
         display=False,
-        fix_solution=solution,
         exclude_solutions=[solution],
         initial_solution=solution,
         callback=DummyCallback(),
@@ -352,21 +301,6 @@ def test_solve_random(base_model):
         assert result.status.value == "Optimal"
 
 
-def test_solve_fix_solution(base_model):
-    """
-    Tests solve() with fix_solution().
-    """
-    result = base_model.solve(display=False)
-    assert result.objective == 2
-    assert result.status.value == "Optimal"
-
-    fixed_solution = result.best
-    base_model.set_quantile_data(1)  # due date = 3
-    result = base_model.solve(display=False, fix_solution=fixed_solution)
-    assert result.objective == 0
-    assert result.status.value == "Optimal"
-
-
 def test_quantile_and_mean_consecutive(base_model):
     """
     Tests consecutive calls of solve() with quantile and mean data, resp.
@@ -380,7 +314,3 @@ def test_quantile_and_mean_consecutive(base_model):
     result = base_model.solve(display=False)
     assert result.objective == 2
     assert result.status.value == "Optimal"
-
-
-# TODO: add fix_solution() tests in case of random durations
-# TODO: add fix_solution() tests in case of project scheduling?

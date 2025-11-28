@@ -20,7 +20,7 @@ class Simulator:
     """
 
     def __init__(self, rand_model: RandomModel, solution: Solution):
-        self.rand_model = rand_model.copy()
+        self.rand_model = rand_model.copy_for_fixed_solution(solution)
         self.rand_model.reset_rngs()
         self.solution = solution
         self.results = SimResults()
@@ -50,15 +50,12 @@ class Simulator:
             Whether to display the solver output. Default is False.
         """
         start_time = time.time()
+        rand_model = self.rand_model
         for _ in range(num_sims):
             if Simulator.time_limit_reached(start_time, time_limit):
                 break  # TODO: I do not find this very elegant
-            self.rand_model.set_random_data()
-            result = self.rand_model.solve(
-                num_workers=num_workers,
-                fix_solution=self.solution,
-                display=display,
-            )
+            rand_model.set_random_data()
+            result = rand_model.solve(num_workers=num_workers, display=display)
             self.results.add_result(result)
 
     @staticmethod

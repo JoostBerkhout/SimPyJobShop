@@ -20,38 +20,6 @@ class SimCPModel(CPModel):
         If an ambiguous order is detected, a warning is emitted.
     """
 
-    def fix_solution(self, solution: Solution):
-        """
-        Fixes the order and mode-assignments of tasks in the model based on
-        the given solution.
-
-        TODO: Perhaps warning concerning project scheduling?
-
-        Parameters
-        ----------
-        solution
-            The solution to fix the model to.
-        """
-
-        model, variables = self._model, self._variables
-
-        # Fix presence and mode-assignments if present
-        for task_idx, task in enumerate(solution.tasks):
-            var = variables.task_vars[task_idx]
-            model.add(var.present == task.present)
-            if task.present:
-                mode_idx = task.mode
-                mode_var = variables.mode_vars[mode_idx]
-                model.add(mode_var == 1)
-
-        # Fix order per resource
-        schedule_per_resource = SimCPModel.find_schedule_per_resource(solution)
-        for _schedule in schedule_per_resource.values():
-            for idx1, idx2 in zip(_schedule[:-1], _schedule[1:], strict=True):
-                var1 = variables.task_vars[idx1]
-                var2 = variables.task_vars[idx2]
-                model.add(var1.end <= var2.start)
-
     @staticmethod
     def find_schedule_per_resource(solution: Solution) -> dict[int, list[int]]:
         """
@@ -253,7 +221,6 @@ class SimCPModel(CPModel):
         display: bool = False,
         num_workers: int | None = None,
         initial_solution: Solution | None = None,
-        fix_solution: Solution | None = None,
         exclude_solutions: list[Solution] | None = None,
         callback: CpSolverSolutionCallback | None = None,
         **kwargs,
@@ -272,8 +239,6 @@ class SimCPModel(CPModel):
             available CPU cores are used.
         initial_solution
             Initial solution to start the solver from. Default is no solution.
-        fix_solution
-            A solution to fix the model to. Default is no solution.
         exclude_solutions
             A list of solutions to exclude from the model. Default is none.
         callback
@@ -289,9 +254,6 @@ class SimCPModel(CPModel):
         """
         if initial_solution is not None:
             self._variables.warmstart(initial_solution)
-
-        if fix_solution is not None:
-            self.fix_solution(fix_solution)
 
         if exclude_solutions is not None:
             self.exclude_solutions(exclude_solutions)

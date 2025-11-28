@@ -14,7 +14,6 @@ def solve(
     display: bool = False,
     num_workers: int | None = None,
     initial_solution: Solution | None = None,
-    fix_solution: Solution | None = None,
     exclude_solutions: list[Solution] | None = None,
     callback: object | None = None,
     **kwargs,
@@ -38,8 +37,6 @@ def solve(
         number of available CPU cores.
     initial_solution
         An initial solution to start the solver from. Default is no solution.
-    fix_solution
-        A solution to fix the model to. Default is no solution.
     exclude_solutions
         A list of solutions to exclude from the model. Default is none.
     callback
@@ -66,8 +63,6 @@ def solve(
         print("Solving an instance with:")
         print(textwrap.indent(str(data), "    ") + "\n")
         print("Additional SimPyJobShop solve setting(s):")
-        if fix_solution is not None:
-            print("A given solution will be fixed (variables will be locked).")
         if exclude_solutions is not None and len(exclude_solutions) > 0:
             print(f"{len(exclude_solutions)} solution(s) will be excluded.")
         if initial_solution is not None:
@@ -94,7 +89,6 @@ def solve(
         display,
         num_workers,
         initial_solution,
-        fix_solution,
         exclude_solutions,
         callback,
         **kwargs,

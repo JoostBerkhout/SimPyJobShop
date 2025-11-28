@@ -38,3 +38,21 @@ def two_machines_with_setup(
     rand_model.add_setup_time(machines[1], tasks[1], tasks[0], 10)
 
     return rand_model
+
+
+def one_machine_optional_task(
+    dur_task1: int = 1, dur_task2: int = 2
+) -> RandomModel:
+    """
+    Returns a deterministic single machine scheduling model with optional task.
+    """
+
+    rand_model = RandomModel()
+    job = rand_model.add_job()
+    machine = rand_model.add_machine()
+    task1 = rand_model.add_task(job=job, optional=True)
+    task2 = rand_model.add_task(job=job)
+    rand_model.add_mode(task1, machine, dur_task1)
+    rand_model.add_mode(task2, machine, dur_task2)
+
+    return rand_model

@@ -10,13 +10,98 @@ from pyjobshop import (
     NonRenewable,
     Renewable,
     SetupTime,
+    Solution,
     StartBeforeEnd,
     StartBeforeStart,
     Task,
+    TaskData,
 )
 from simpyjobshop.DiscreteRV import CustomRV
 from simpyjobshop.RandomModel import RandomModel
 from simpyjobshop.RandomParams import RandomParams
+from tests.example_problems import (
+    one_machine_optional_task,
+    one_machine_with_setup,
+    two_machines_with_setup,
+)
+
+
+class TestCopyForFixedSolution:
+    """Tests for RandomModel.copy_for_fixed_solution."""
+
+    # TODO: add test_copy_for_solution() tests in case of random durations
+    # TODO: add test_copy_for_solution() tests in case of project scheduling?
+
+    def test_copy_for_solution_one_machine(self):
+        """Fixes a solution for a single-machine problem."""
+        rand_model = one_machine_with_setup()
+
+        # Create worst solution task2 -> task1 (with setup time)
+        task1 = TaskData(mode=0, resources=[0], start=12, end=13)
+        task2 = TaskData(mode=1, resources=[0], start=0, end=2)
+        solution = Solution(tasks=[task1, task2])
+
+        # Solve copy_for_fixed_solution()'s model
+        new_rand_model = rand_model.copy_for_fixed_solution(solution)
+        result2 = new_rand_model.solve(display=False)
+        assert result2.status.value == "Optimal"
+        assert result2.objective == 13
+        assert result2.best.tasks[0] == task1
+        assert result2.best.tasks[1] == task2
+
+    def test_copy_for_solution_two_machine(self):
+        """Fixes a solution for a two-machine problem."""
+        rand_model = two_machines_with_setup()
+
+        # Create worst solution task2 -> task1 (with setup time)
+        task1 = TaskData(mode=1, resources=[1], start=30, end=40)
+        task2 = TaskData(mode=3, resources=[1], start=0, end=20)
+        solution = Solution(tasks=[task1, task2])
+
+        # Solve copy_for_fixed_solution()'s model
+        new_rand_model = rand_model.copy_for_fixed_solution(solution)
+        result2 = new_rand_model.solve(display=False)
+        task1.mode = 0  # Manually adjust mode indices
+        task2.mode = 1
+        assert result2.status.value == "Optimal"
+        assert result2.objective == 40
+        assert result2.best.tasks[0] == task1
+        assert result2.best.tasks[1] == task2
+
+    def test_copy_for_solution_optional_task_present(self):
+        """Handles an optional task that is present in the solution."""
+        rand_model = one_machine_optional_task()
+
+        # Create solution with both task present in order task2 -> task1
+        task1 = TaskData(mode=0, resources=[0], start=2, end=3)
+        task2 = TaskData(mode=1, resources=[0], start=0, end=2)
+        solution = Solution(tasks=[task1, task2])
+
+        # Solve copy_for_fixed_solution()'s model
+        new_rand_model = rand_model.copy_for_fixed_solution(solution)
+        result2 = new_rand_model.solve(display=False)
+        assert result2.status.value == "Optimal"
+        assert result2.objective == 3
+        assert result2.best.tasks[0] == task1
+        assert result2.best.tasks[1] == task2
+
+    def test_copy_for_solution_optional_task_not_present(self):
+        """Handles an optional task that is not present in the solution."""
+        rand_model = one_machine_optional_task()
+
+        # Create solution with the optional task not present
+        task1 = TaskData(mode=0, resources=[0], start=2, end=3, present=False)
+        task2 = TaskData(mode=1, resources=[0], start=0, end=2)
+        solution = Solution(tasks=[task1, task2])
+
+        # Solve copy_for_fixed_solution()'s model
+        new_rand_model = rand_model.copy_for_fixed_solution(solution)
+        result2 = new_rand_model.solve(display=False)
+        task2.mode = 0  # Manually adjust mode index
+        assert result2.status.value == "Optimal"
+        assert result2.objective == 2
+        assert len(new_rand_model.tasks) == 1
+        assert result2.best.tasks[0] == task2  # Only task2 should be present
 
 
 def full_random_model() -> (
@@ -350,127 +435,6 @@ class TestRVsHandlingRandomModel:
 
             # Other params should still be at mean
             assert renewable.capacity == means["renewable"]["capacity"]
-
-
-def test_eq():
-    """
-    Tests the equality method of RandomModel.
-    """
-    rand_model1, _, _ = full_random_model()
-    rand_model2, _, _ = full_random_model()
-    assert rand_model1 == rand_model2
-
-    # Test changing random data
-    rand_model2.set_random_data()
-    assert rand_model1 != rand_model2
-    rand_model1.set_random_data()
-    assert rand_model1 == rand_model2
-
-    # Test adding new entities
-    job2 = rand_model2.add_job()
-    assert rand_model1 != rand_model2
-    job1 = rand_model1.add_job()
-    assert rand_model1 == rand_model2
-
-    machine2 = rand_model2.add_machine()
-    assert rand_model1 != rand_model2
-    machine1 = rand_model1.add_machine()
-    assert rand_model1 == rand_model2
-
-    task2 = rand_model2.add_task(job=job2)
-    assert rand_model1 != rand_model2
-    task1 = rand_model1.add_task(job=job1)
-    assert rand_model1 == rand_model2
-
-    rand_model2.add_mode(task2, machine2, 10)
-    assert rand_model1 != rand_model2
-    rand_model1.add_mode(task1, machine1, 10)
-    assert rand_model1 == rand_model2
-
-    # Test changing some constraints
-    task1_2 = rand_model2.tasks[0]
-    task2_2 = rand_model2.tasks[1]
-    rand_model2.add_start_before_start(task2_2, task1_2)
-    assert rand_model1 != rand_model2
-    task1_1 = rand_model1.tasks[0]
-    task2_1 = rand_model1.tasks[1]
-    rand_model1.add_start_before_start(task2_1, task1_1)
-    assert rand_model1 == rand_model2
-
-    rand_model2.add_end_before_end(task2_2, task1_2)
-    assert rand_model1 != rand_model2
-    rand_model1.add_end_before_end(task2_1, task1_1)
-    assert rand_model1 == rand_model2
-
-    # Test changing objective
-    rand_model2.set_objective(weight_total_flow_time=2)
-    assert rand_model1 != rand_model2
-    rand_model1.set_objective(weight_total_flow_time=2)
-    assert rand_model1 == rand_model2
-
-    # Test different RNG states
-    rand_model2.reset_rngs()
-    assert rand_model1 != rand_model2
-    rand_model1.reset_rngs()
-    assert rand_model1 == rand_model2
-
-    # Test changing specific random param
-    mode = rand_model2.modes[0]
-    rand_model2.set_param_to_random(mode, "duration")
-    assert rand_model1 != rand_model2
-
-    mode = rand_model1.modes[0]
-    rand_model1.set_param_to_random(mode, "duration")
-    assert rand_model1 == rand_model2
-
-    setup = rand_model2.constraints.setup_times[0]
-    rand_model2.set_param_to_random(setup, "duration")
-    assert rand_model1 != rand_model2
-
-    setup = rand_model1.constraints.setup_times[0]
-    rand_model1.set_param_to_random(setup, "duration")
-    assert rand_model1 == rand_model2
-
-
-def test_copy():
-    """
-    Tests the (deep) copy method of RandomModel.
-    """
-    rand_model, _, _ = full_random_model()
-
-    # Copy the model
-    copy_rand_model = rand_model.copy()
-    assert rand_model == copy_rand_model
-
-    # Change the copy, they should not be equal anymore
-    copy_rand_model.set_random_data()
-    assert rand_model != copy_rand_model
-
-    # But a new copy of the modified copy should be equal
-    copy_of_copy_rand_model = copy_rand_model.copy()
-    assert copy_rand_model == copy_of_copy_rand_model
-
-    # Change the original similarly, they should be equal again
-    rand_model.set_random_data()
-    assert rand_model == copy_rand_model
-
-    # Add new entities to the copy, they should not be equal anymore
-    copy_rand_model.add_job()
-    assert rand_model != copy_rand_model
-
-    # Again, a new copy of the modified copy should be equal
-    copy_of_copy_rand_model = copy_rand_model.copy()
-    assert copy_rand_model == copy_of_copy_rand_model
-
-    # Add the same entities to the original, they should be equal again
-    rand_model.add_job()
-    assert rand_model == copy_rand_model
-
-    # Reset RNGs in the copy, they should not be equal anymore
-    copy_rand_model.reset_rngs()
-    assert rand_model != copy_rand_model
-    rand_model.reset_rngs()
-    assert rand_model == copy_rand_model
 
 
 class TestFlattenIterablesInKwargs:
