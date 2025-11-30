@@ -160,22 +160,21 @@ def test_is_new_schedule(elite_set, mock_random_model):
     assert elite_set.is_new_schedule(solution2) is True
 
 
-def test_print_summary(capsys, elite_set, mock_random_model):
-    """Print a short human-readable summary of the elite set."""
+def test_str_representation(capsys, elite_set, mock_random_model):
+    """str(elite_set) returns a short human-readable summary."""
     solution = Mock(spec=Solution)
     elite = _make_elite(solution, mock_random_model, mean=12.5)
     elite.simulator.variance = 3.0
     elite_set.add(elite)
 
-    elite_set.print_summary()
-    captured = capsys.readouterr()
+    summary_str = str(elite_set)
 
-    assert "Elite Set:" in captured.out
-    assert f"Solution id: {id(solution)}" in captured.out
-    assert "Num sims: 10" in captured.out
-    assert "Mean: 12.50" in captured.out
-    assert "Var: 3.00" in captured.out
-    assert "Meta: {'test': 1}" in captured.out
+    assert "Elite Set:" in summary_str
+    assert f"Solution id: {id(solution)}" in summary_str
+    assert "Num sims: 10" in summary_str
+    assert "Mean: 12.50" in summary_str
+    assert "Var: 3.00" in summary_str
+    assert "Meta: {'test': 1}" in summary_str
 
 
 def test_simulate_to_num_sims(elite_set, mock_random_model):

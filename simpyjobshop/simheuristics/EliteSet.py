@@ -124,18 +124,23 @@ class EliteSet:
         assert self.all_simulated()
         return max(self._solutions, key=lambda sol: sol.mean)
 
-    def print_summary(self):
-        """Prints a summary of the elite set."""
-        print("\nElite Set:")
+    def _summary_str(self) -> str:
+        """Return a human-readable summary of the elite set."""
+        lines = ["Elite Set:"]
         for sol in self:
             sim = sol.simulator
-            print(
+            lines.append(
                 f"Solution id: {id(sol.solution)} | "
                 f"Num sims: {sim.num_sims} | "
                 f"Mean: {sim.mean:.2f} | "
                 f"Var: {sim.variance:.2f} | "
                 f"Meta: {sol.meta_data}"
             )
+        return "\n".join(lines)
+
+    def __str__(self) -> str:  # pragma: no cover - trivial delegation
+        """Return a multi-line summary of the elite set."""
+        return self._summary_str()
 
     def all_simulated(self) -> bool:
         """Returns True if all solutions are simulated."""
@@ -169,6 +174,7 @@ class EliteSet:
             Approximate time allowed for simulation (in seconds).
         """
 
+        # TODO: Perhaps fix what happens if len(self) == 0
         start_time = time.time()
         max_num_sims = max(sol.num_sims for sol in self) + 1
         time_spent = time.time() - start_time
