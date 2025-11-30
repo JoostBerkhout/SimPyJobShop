@@ -270,6 +270,9 @@ class SimCPModel(CPModel):
         for key, value in params.items():
             setattr(solver.parameters, key, value)
 
+        if callback is not None:
+            callback.set_solution_convertor(self._convert_to_solution)
+
         status_code = solver.solve(self._model, callback)
         status = solver.status_name(status_code)
         objective_value = solver.objective_value
