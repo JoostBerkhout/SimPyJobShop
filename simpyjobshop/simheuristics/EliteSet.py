@@ -96,36 +96,44 @@ class EliteSet:
         self._solutions.sort(key=lambda sol: sol.mean)
         self._solutions = self._solutions[:n]
 
-    def get_best_mean_solution(self) -> EliteSolution:
+    def get_best_mean_solution(self) -> EliteSolution | None:
         """
         Returns best solution based on mean objective value.
 
+        If the elite set is empty, returns ``None``.
         Only works if all elite solutions have been simulated.
 
         Returns
         -------
-        EliteSolution
-            The best-performing elite solution.
+        EliteSolution | None
+            The best-performing elite solution, or ``None`` if empty.
         """
+        if not self._solutions:
+            return None
         assert self.all_simulated()
         return min(self._solutions, key=lambda sol: sol.mean)
 
-    def get_worst_mean_solution(self) -> EliteSolution:
+    def get_worst_mean_solution(self) -> EliteSolution | None:
         """
         Returns worst solution based on mean objective value.
 
+        If the elite set is empty, returns ``None``.
         Only works if all elite solutions have been simulated.
 
         Returns
         -------
-        EliteSolution
-            The worst-performing elite solution.
+        EliteSolution | None
+            The worst-performing elite solution, or ``None`` if empty.
         """
+        if not self._solutions:
+            return None
         assert self.all_simulated()
         return max(self._solutions, key=lambda sol: sol.mean)
 
     def _summary_str(self) -> str:
         """Return a human-readable summary of the elite set."""
+        if not self._solutions:
+            return "Elite Set: (empty)"
         lines = ["Elite Set:"]
         for sol in self:
             sim = sol.simulator
@@ -165,7 +173,7 @@ class EliteSet:
 
         The method increases the common simulation target by one in each
         round and calls :meth:`simulate_to_num_sims` so that all elites
-        catch up to this target.  The wall-clock time is checked only
+        catch up to this target. The wall-clock time is checked only
         between rounds, so the actual runtime may exceed ``time_limit``.
 
         Parameters
@@ -173,8 +181,8 @@ class EliteSet:
         time_limit : float
             Approximate time allowed for simulation (in seconds).
         """
-
-        # TODO: Perhaps fix what happens if len(self) == 0
+        if not self._solutions:
+            return  # Empty set: nothing to simulate
         start_time = time.time()
         max_num_sims = max(sol.num_sims for sol in self) + 1
         time_spent = time.time() - start_time

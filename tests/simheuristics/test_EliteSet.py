@@ -120,6 +120,7 @@ def test_get_best_mean_solution(elite_set, mock_random_model):
         elites.append(elite)
 
     best = elite_set.get_best_mean_solution()
+    assert best is not None
     assert best.mean == 10.0
     assert best in elites
 
@@ -134,6 +135,7 @@ def test_get_worst_mean_solution(elite_set, mock_random_model):
         elites.append(elite)
 
     worst = elite_set.get_worst_mean_solution()
+    assert worst is not None
     assert worst.mean == 30.0
     assert worst in elites
 
@@ -259,3 +261,18 @@ def test_all_simulated(elite_set, mock_random_model):
     # Update first elite to have simulations as well
     elite1.simulator.num_sims = 3
     assert elite_set.all_simulated() is True
+
+
+def test_get_best_mean_solution_empty(elite_set):
+    """On empty set, best solution is None."""
+    assert elite_set.get_best_mean_solution() is None
+
+
+def test_get_worst_mean_solution_empty(elite_set):
+    """On empty set, worst solution is None."""
+    assert elite_set.get_worst_mean_solution() is None
+
+
+def test_str_representation_empty(elite_set):
+    """Empty set string should clearly indicate emptiness."""
+    assert str(elite_set) == "Elite Set: (empty)"
