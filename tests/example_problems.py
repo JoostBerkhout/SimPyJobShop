@@ -1,3 +1,4 @@
+from simpyjobshop import CustomRV
 from simpyjobshop.RandomModel import RandomModel
 
 
@@ -54,5 +55,23 @@ def one_machine_optional_task(
     task2 = rand_model.add_task(job=job)
     rand_model.add_mode(task1, machine, dur_task1)
     rand_model.add_mode(task2, machine, dur_task2)
+
+    return rand_model
+
+
+def one_random_machine(dur_task1: int = 1, dur_task2: int = 2) -> RandomModel:
+    """
+    Returns a single random machine scheduling model with setup times.
+    """
+
+    rand_model = RandomModel()
+    job = rand_model.add_job()
+    machine = rand_model.add_machine()
+    tasks = [rand_model.add_task(job=job) for _ in range(2)]
+
+    rv_dur_task1 = CustomRV([dur_task1, dur_task1 + 1], [0.5, 0.5])
+    rand_model.add_mode(tasks[0], machine, rv_dur_task1)
+    rand_model.add_mode(tasks[1], machine, dur_task2)
+    rand_model.add_setup_time(machine, tasks[1], tasks[0], 10)
 
     return rand_model
