@@ -74,7 +74,7 @@ class SimNearOptimum(Simheuristic):
         self.logger.log_event("Start finding elites.")
         time_det_opt = self._get_time_det_opt(run_config.time_limit)
         exclude_solutions: list[Solution] = []
-        remaining_time = time_det_opt - self.time_spent_in_run
+        remaining_time = time_det_opt - self._time_spent_in_run
         while remaining_time > 0:
             result = self._deterministic_optimization(
                 random_model=random_model,
@@ -98,13 +98,13 @@ class SimNearOptimum(Simheuristic):
                 num_sims=self.config.num_sims,
                 meta_data={
                     "objective": result.objective,
-                    "time_spent": self.time_spent_in_run,
+                    "time_spent": self._time_spent_in_run,
                 },
             )
             self._add_new_elite(new_elite, self.config.max_size_elite_set)
 
             # Update remaining time
-            remaining_time = time_det_opt - self.time_spent_in_run
+            remaining_time = time_det_opt - self._time_spent_in_run
         self.logger.log_event("Finished finding elites.")
 
     def _get_time_det_opt(self, time_limit: float) -> float:
@@ -153,7 +153,7 @@ class SimNearOptimum(Simheuristic):
         float
             Remaining time for final sims, clipped by elapsed time.
         """
-        remaining_time = time_limit - self.time_spent_in_run
+        remaining_time = time_limit - self._time_spent_in_run
         time_final_sims = self._get_time_final_sims(time_limit)
         rem_time_final_sims = min(time_final_sims, remaining_time)
         return rem_time_final_sims

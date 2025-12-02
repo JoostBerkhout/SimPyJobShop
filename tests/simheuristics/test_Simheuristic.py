@@ -41,7 +41,7 @@ def test_init_run_sets_state():
     # Logger initialized and event recorded
     assert dummy.logger.run_name == "unit_run"
     assert all("New run initialization" in m for _, m in dummy.logger.events)
-    assert 0.0 < dummy.time_spent_in_run < 1.0
+    assert 0.0 < dummy._time_spent_in_run < 1.0
 
 
 def test_create_and_add_elite_and_final_sims(monkeypatch):

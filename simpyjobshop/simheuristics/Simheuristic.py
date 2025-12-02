@@ -25,8 +25,33 @@ class Simheuristic(ABC):
         self.elite_set: EliteSet = EliteSet()
         self.start_time_run: float = 0.0  # Helper to track time spent in run
 
+    @abstractmethod
+    def run(
+        self,
+        model: RandomModel,
+        run_cfg: RunConfig,
+        run_name: str | None = None,
+    ) -> EliteSolution | None:
+        """Execute a simheuristic run.
+
+        Parameters
+        ----------
+        model : RandomModel
+            Model to optimize and simulate.
+        run_cfg : RunConfig
+            Runtime settings.
+        run_name : str | None
+            Optional explicit run name.
+
+        Returns
+        -------
+        EliteSolution | None
+            Best elite, if any.
+        """
+        pass
+
     @property
-    def time_spent_in_run(self):
+    def _time_spent_in_run(self):
         """Seconds elapsed since `_init_run` was called.
 
         Returns
@@ -169,28 +194,3 @@ class Simheuristic(ABC):
     def _finish_run(self):
         """Finish current run."""
         self.logger.finish_wandb()
-
-    @abstractmethod
-    def run(
-        self,
-        model: RandomModel,
-        run_cfg: RunConfig,
-        run_name: str | None = None,
-    ) -> EliteSolution | None:
-        """Execute a simheuristic run.
-
-        Parameters
-        ----------
-        model : RandomModel
-            Model to optimize and simulate.
-        run_cfg : RunConfig
-            Runtime settings.
-        run_name : str | None
-            Optional explicit run name.
-
-        Returns
-        -------
-        EliteSolution | None
-            Best elite, if any.
-        """
-        pass
