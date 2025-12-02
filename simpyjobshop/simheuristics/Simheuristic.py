@@ -1,0 +1,196 @@
+import time
+from abc import ABC, abstractmethod
+from typing import Any
+
+from pyjobshop import Result, Solution
+from simpyjobshop import RandomModel
+from simpyjobshop.simheuristics.config import BaseConfig, RunConfig
+from simpyjobshop.simheuristics.EliteSet import EliteSet
+from simpyjobshop.simheuristics.EliteSolution import EliteSolution
+from simpyjobshop.simheuristics.Logger import Logger
+
+
+class Simheuristic(ABC):
+    """Base class for simheuristics.
+
+    Parameters
+    ----------
+    config : BaseConfig
+        Global config for this simheuristic.
+    """
+
+    def __init__(self, config: BaseConfig):
+        self.config = config
+        self.logger: Logger = Logger(use_wandb=False, run_name="pre_run")
+        self.elite_set: EliteSet = EliteSet()
+        self.start_time_run: float = 0.0  # Helper to track time spent in run
+
+    @property
+    def time_spent_in_run(self):
+        """Seconds elapsed since `_init_run` was called.
+
+        Returns
+        -------
+        float
+            Elapsed time in seconds.
+        """
+        return time.time() - self.start_time_run
+
+    def _init_run(
+        self,
+        run_config: RunConfig,
+        run_name: str | None = None,
+        wandb_kwargs: dict[str, Any] | None = None,
+    ):
+        """Init logger, timers, and elite set for a new run.
+
+        Parameters
+        ----------
+        run_config : RunConfig
+            Run settings (e.g., time limit, wandb usage).
+        run_name : str | None
+            Optional name for the run.
+        wandb_kwargs : dict[str, Any] | None
+            Extra args passed to `wandb.init`.
+        """
+        self.logger = Logger(
+            use_wandb=run_config.use_wandb,
+            run_name=run_name,
+            wandb_kwargs=wandb_kwargs,
+        )
+        self.logger.log_event("New run initialization.")
+        self.start_time_run = time.time()  # Start time of run after wandb init
+        self.elite_set = EliteSet()
+
+    def _deterministic_optimization(
+        self,
+        random_model: RandomModel,
+        time_limit: float,
+        num_workers: int | None = None,
+        initial_solution: Solution | None = None,
+        exclude_solutions: list[Solution] | None = None,
+        callback: object | None = None,
+    ) -> Result:
+        """Solve the random model deterministically.
+
+        Parameters
+        ----------
+        random_model : RandomModel
+            Model to solve.
+        time_limit : float
+            Time limit in seconds.
+        num_workers : int | None
+            Optional number of workers.
+        initial_solution : Solution | None
+            Optional warm start.
+        exclude_solutions : list[Solution] | None
+            Solutions to exclude.
+        callback : object | None
+            Optional solver callback.
+
+        Returns
+        -------
+        Result
+            Solver result.
+        """
+        self.logger.log_event("Start solving random model.")
+        result = random_model.solve(
+            display=False,
+            time_limit=time_limit,
+            num_workers=num_workers,
+            exclude_solutions=exclude_solutions,
+            initial_solution=initial_solution,
+            callback=callback,
+        )
+        self.logger.log_event(f"Solver finished with status: {result.status}.")
+        return result
+
+    def _add_new_elite(
+        self, elite: EliteSolution, max_size_elite_set: int | None
+    ):
+        """Add an elite and cap elite set size.
+
+        Parameters
+        ----------
+        elite : EliteSolution
+            Elite to add.
+        max_size_elite_set : int | None
+            Keep only top-n if given.
+        """
+        self.logger.log_event(f"Adding elite with mean: {elite.mean}.")
+        self.elite_set.add(elite)
+        if max_size_elite_set is not None:
+            self.elite_set.keep_top_n(max_size_elite_set)
+        self.logger.log_event(f"Size elite set is now {len(self.elite_set)}.")
+
+    def _create_and_sim_elite(
+        self,
+        solution: Solution,
+        rand_model: RandomModel,
+        num_sims: int,
+        meta_data: dict,
+    ) -> EliteSolution:
+        """Build an elite from a solution and simulate it.
+
+        Parameters
+        ----------
+        solution : Solution
+            Base solution.
+        rand_model : RandomModel
+            Random model used to simulate.
+        num_sims : int
+            Number of replications.
+        meta_data : dict
+            Extra info stored with the elite.
+
+        Returns
+        -------
+        EliteSolution
+            The new, simulated elite.
+        """
+        self.logger.log_event("Creating and simulating new elite solution.")
+        new_elite = EliteSolution(solution, rand_model, meta_data)
+        new_elite.simulate(num_sims)
+        self.logger.log_event(f"New elite has mean: {new_elite.mean}.")
+        return new_elite
+
+    def _final_sims_elites(self, time_limit: float):
+        """Simulate elites until the time limit.
+
+        Parameters
+        ----------
+        time_limit : float
+            Remaining time budget in seconds.
+        """
+        self.logger.log_event("Start final simulations of elite set.")
+        self.elite_set.simulate_to_time_limit(time_limit)
+        self.logger.log_event("Final simulations elite set completed.")
+
+    def _finish_run(self):
+        """Finish current run."""
+        self.logger.finish_wandb()
+
+    @abstractmethod
+    def run(
+        self,
+        model: RandomModel,
+        run_cfg: RunConfig,
+        run_name: str | None = None,
+    ) -> EliteSolution | None:
+        """Execute a simheuristic run.
+
+        Parameters
+        ----------
+        model : RandomModel
+            Model to optimize and simulate.
+        run_cfg : RunConfig
+            Runtime settings.
+        run_name : str | None
+            Optional explicit run name.
+
+        Returns
+        -------
+        EliteSolution | None
+            Best elite, if any.
+        """
+        pass
