@@ -1,0 +1,4 @@
+site_name: SimPyJobShop Documentation
+
+theme:
+  name: "material"
