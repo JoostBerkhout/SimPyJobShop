@@ -64,7 +64,7 @@ class Logger:
         return time.time() - self.start_time
 
     def log_metric(self, name: str, value: float | int | bool):
-        """Log a single scalar metric to WandB (if enabled).
+        """Log a single scalar metric to WandB (if enabled) or else as event.
 
         Parameters
         ----------
@@ -77,6 +77,8 @@ class Logger:
             import wandb
 
             wandb.log({"Time (in seconds)": self.time_spent, name: value})
+        else:
+            self.log_event(f"Metric: {name} = {value} (wandb disabled)")
 
     def log_event(self, msg: str):
         """Record a textual event with timestamp.
@@ -88,8 +90,16 @@ class Logger:
         """
         self.events.append((self.time_spent, msg))
 
+    def report_events(self) -> str:
+        """Return the logged events as a single formatted string."""
+        header = "Time (s) | Event"
+        lines = [header]
+        for ts, msg in self.events:
+            lines.append(f"{ts:.3f} | {msg}")
+        return "\n".join(lines) + "\n"
+
     def save_events(self, path: str | None = None):
-        """Persist logged events to a text file.
+        """Save logged events to a text file.
 
         Parameters
         ----------
@@ -97,12 +107,9 @@ class Logger:
             Output filepath; defaults to '<run_name>_events.log'.
         """
         path = path or f"{self.run_name}_events.log"
-        header = "Time (s) | Event\n"
+        content = self.report_events()
         with open(path, "w", encoding="utf-8") as f:
-            f.write(header)
-            for ts, msg in self.events:
-                f.write(f"{ts:.3f} | {msg}\n")
-        return path
+            f.write(content)
 
     def finish_wandb(self):
         """Finishes wandb run if active."""
