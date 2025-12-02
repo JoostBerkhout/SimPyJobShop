@@ -103,9 +103,7 @@ def test_deterministic_optimization_logs_and_returns():
         ):
             return types.SimpleNamespace(status="OK", best_cost=123.0)
 
-    cfg = RunConfig(time_limit=1, num_workers=1, use_wandb=False)
     dummy = DummySimheuristic(BaseConfig())
-    dummy._init_run(cfg)
 
     res = dummy._deterministic_optimization(RM(), time_limit=0.01)
     assert res.status == "OK"
