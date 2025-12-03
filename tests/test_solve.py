@@ -161,6 +161,9 @@ class DummyCallback(cp_model.CpSolverSolutionCallback):
     def on_solution_callback(self):
         print("New solution found!")
 
+    def set_solution_convertor(self, x):
+        pass
+
 
 def test_log_solve(capfd):
     """
