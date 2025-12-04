@@ -153,7 +153,7 @@ class DiscreteRV:
         Returns
         -------
         np.ndarray
-            Array of random samples.
+            Array of random samples.  TODO: perhaps return int if size=1?
         """
         return self.distribution.rvs(size=size, random_state=self.rng)
 

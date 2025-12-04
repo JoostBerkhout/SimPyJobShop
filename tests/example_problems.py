@@ -1,5 +1,5 @@
 from pyjobshop import MAX_VALUE
-from simpyjobshop import CustomRV
+from simpyjobshop import CustomRV, DiscreteRV, SeededPoisson
 from simpyjobshop.RandomModel import RandomModel
 
 
@@ -102,5 +102,32 @@ def one_random_machine_for_saa() -> RandomModel:
         weight_total_flow_time=1,
         weight_total_tardiness=6,
     )
+
+    return rand_model
+
+
+def euro_25_example() -> RandomModel:
+    """
+    Example problem used in the presentation of Euro 2025 conference.
+    """
+
+    # Create random model
+    rand_model = RandomModel()
+    rand_model.set_objective(
+        weight_total_flow_time=1, weight_total_tardiness=100
+    )
+    jobs = [rand_model.add_job(due_date=4) for _ in range(3)]
+    machines = [rand_model.add_machine() for _ in range(2)]
+    tasks = [rand_model.add_task(job=job) for job in jobs]
+    rv_duration: DiscreteRV  # type hint
+
+    # Add modes
+    for task_idx, task in enumerate(tasks):
+        for machine in machines:
+            if task_idx == 1:
+                rv_duration = SeededPoisson(2)
+            else:
+                rv_duration = CustomRV([task_idx + 1], [1.0])
+            rand_model.add_mode(task, machine, rv_duration)
 
     return rand_model

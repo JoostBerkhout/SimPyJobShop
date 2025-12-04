@@ -65,6 +65,8 @@ class SAAModel(Model):
     def __init__(self):
         super().__init__()
         # TODO: Perhaps store all scenarios
+        # TODO: Perhaps init with rand_model and use throughout? I think this
+        #    class is only meant to be called with one RandomModel anyway.
         self._core_scenario: Optional[ScenarioObjects] = None
 
     @property

@@ -1,6 +1,6 @@
 from simpyjobshop.SAAModel import SAAModel
 from simpyjobshop.solvers.ortools import SimCPModel
-from tests.example_problems import one_random_machine_for_saa
+from tests.example_problems import euro_25_example, one_random_machine_for_saa
 
 find_schedule_per_resource = SimCPModel.find_schedule_per_resource
 
@@ -99,3 +99,50 @@ def test_saa_model_exclude_best_solution():
     schedule = find_schedule_per_resource(result.best)
     assert schedule[0] == [1, 0]
     assert result.objective == 20
+
+
+def test_linking_to_core_scenario():
+    """
+    Tests that scenario tasks and schedules are correctly linked to the core.
+    Verifies mode offsets, resource assignments, and schedule consistency.
+    """
+    rand_model = euro_25_example()
+    saa_model = SAAModel()
+
+    num_scenarios = 5
+    num_tasks = len(rand_model.tasks)
+    num_modes = len(rand_model.modes)
+    num_resources = len(rand_model.resources)
+
+    saa_model.add_scenario_samples(rand_model, N=num_scenarios)
+    result = saa_model.solve(display=False)
+    solution = result.best
+
+    # Verify that each scenario's tasks are correctly linked to core tasks
+    core_tasks = solution.tasks[:num_tasks]
+    for task_idx, core_task in enumerate(core_tasks):
+        for scenario_idx in range(1, num_scenarios):
+            scenario_task = solution.tasks[scenario_idx * num_tasks + task_idx]
+
+            # Mode offset should match scenario index
+            mode_offset = scenario_idx * num_modes
+            assert scenario_task.mode == mode_offset + core_task.mode
+
+            # Resources should be offset by scenario index
+            res_offset = scenario_idx * num_resources
+            expected_resources = [res_offset + r for r in core_task.resources]
+            assert scenario_task.resources == expected_resources
+
+    # Verify that schedules maintain the same ordering across scenarios
+    schedules = find_schedule_per_resource(solution)
+    for resource_idx in range(num_resources):
+        core_schedule = schedules[resource_idx]
+        for scenario_idx in range(1, num_scenarios):
+            res_offset = scenario_idx * num_resources
+            scenario_schedule = schedules[res_offset + resource_idx]
+            task_offset = scenario_idx * num_tasks
+            expected_schedule = [
+                task_offset + task_idx for task_idx in core_schedule
+            ]
+            assert scenario_schedule == expected_schedule
+            print(resource_idx, scenario_idx, core_schedule, scenario_schedule)
