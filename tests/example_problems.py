@@ -1,3 +1,4 @@
+from pyjobshop import MAX_VALUE
 from simpyjobshop import CustomRV
 from simpyjobshop.RandomModel import RandomModel
 
@@ -73,5 +74,33 @@ def one_random_machine(dur_task1: int = 1, dur_task2: int = 2) -> RandomModel:
     rand_model.add_mode(tasks[0], machine, rv_dur_task1)
     rand_model.add_mode(tasks[1], machine, dur_task2)
     rand_model.add_setup_time(machine, tasks[1], tasks[0], 10)
+
+    return rand_model
+
+
+def one_random_machine_for_saa() -> RandomModel:
+    """
+    Returns a single random machine scheduling model with setup time.
+
+    TODO: Perhaps make generic one_random_machine() with params?
+    """
+
+    rand_model = RandomModel()
+    job1 = rand_model.add_job(due_date=MAX_VALUE)
+    job2 = rand_model.add_job(due_date=3)
+    machine = rand_model.add_machine()
+    task1 = rand_model.add_task(job=job1)
+    task2 = rand_model.add_task(job=job2)
+
+    dur_task1 = 1
+    rand_model.add_mode(task1, machine, dur_task1)
+    rv_dur_task2 = CustomRV([2, 2 + 1], [0.5, 0.5])
+    rand_model.add_mode(task2, machine, rv_dur_task2)
+    rand_model.add_setup_time(machine, task2, task1, 1)
+
+    rand_model.set_objective(
+        weight_total_flow_time=1,
+        weight_total_tardiness=6,
+    )
 
     return rand_model

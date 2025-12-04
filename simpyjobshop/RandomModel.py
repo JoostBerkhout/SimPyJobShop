@@ -503,8 +503,8 @@ class RandomModel(Model):
         """
         Solves the problem data instance created by the model.
 
-        It is a wrapper around `pyjobshop.solve.solve` to allow for callbacks
-        and fixing of solutions for simulation purposes.
+        It is a wrapper around `pyjobshop.solve.solve` to allow for excluding
+        solutions and callbacks.
 
         Parameters
         ----------
