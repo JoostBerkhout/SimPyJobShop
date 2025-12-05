@@ -81,6 +81,7 @@ def one_random_machine(dur_task1: int = 1, dur_task2: int = 2) -> RandomModel:
 def one_random_machine_for_saa() -> RandomModel:
     """
     Returns a single random machine scheduling model with setup time.
+    We know the first samples for duration task2 are 3, 2 and 2.
 
     TODO: Perhaps make generic one_random_machine() with params?
     """
