@@ -50,6 +50,22 @@ class EliteSolution:
         self.simulator = Simulator(random_model, solution)
         self.meta_data = meta_data
 
+    def __repr__(self) -> str:
+        """
+        Return string representation of the elite solution.
+
+        Returns
+        -------
+        str
+            String showing number of simulations, mean, and variance.
+        """
+        if self.num_sims == 0:
+            return "EliteSolution(num_sims=0, not yet simulated)"
+        return (
+            f"EliteSolution(num_sims={self.num_sims}, "
+            f"mean={self.mean:.2f}, variance={self.variance:.2f})"
+        )
+
     def simulate(self, num_sims: int) -> None:
         """
         Run additional simulations for this elite solution.

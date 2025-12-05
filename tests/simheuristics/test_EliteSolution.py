@@ -55,3 +55,38 @@ def test_metadata_is_stored(mock_solution, mock_random_model):
     meta = {"time_found": 1.23, "iteration": 5}
     elite = EliteSolution(mock_solution, mock_random_model, meta_data=meta)
     assert elite.meta_data == meta
+
+
+def test_repr_without_simulations(mock_solution, mock_random_model):
+    """
+    String representation shows unsimulated state.
+
+    Verifies that __repr__ indicates when no simulations have been
+    run yet.
+    """
+    elite = EliteSolution(mock_solution, mock_random_model)
+    elite.simulator = Mock(spec=Simulator)
+    elite.simulator.num_sims = 0
+
+    repr_str = repr(elite)
+    assert "num_sims=0" in repr_str
+    assert "not yet simulated" in repr_str
+
+
+def test_repr_with_simulations(mock_solution, mock_random_model):
+    """
+    String representation shows simulation statistics.
+
+    Verifies that __repr__ displays number of simulations, mean,
+    and variance when simulations have been run.
+    """
+    elite = EliteSolution(mock_solution, mock_random_model)
+    elite.simulator = Mock(spec=Simulator)
+    elite.simulator.num_sims = 10
+    elite.simulator.mean = 42.5
+    elite.simulator.variance = 3.25
+
+    repr_str = repr(elite)
+    assert "num_sims=10" in repr_str
+    assert "mean=42.50" in repr_str
+    assert "variance=3.25" in repr_str
