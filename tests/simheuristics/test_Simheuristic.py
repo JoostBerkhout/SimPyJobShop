@@ -11,8 +11,14 @@ from simpyjobshop.simheuristics.Simheuristic import Simheuristic
 class DummySimheuristic(Simheuristic):
     """Minimal concrete subclass for testing protected helpers."""
 
-    def run(self, model, run_cfg: RunConfig, run_name: str | None = None):
-        self._init_run(run_cfg, run_name)
+    def run(
+        self,
+        random_model,
+        run_config: RunConfig,
+        run_name: str | None = None,
+        wandb_kwargs: dict[str, object] | None = None,
+    ):
+        self._init_run(run_config, run_name)
         # No actual search; just return None to satisfy signature
         return None
 

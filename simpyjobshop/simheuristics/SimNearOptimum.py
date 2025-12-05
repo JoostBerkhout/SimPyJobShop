@@ -8,6 +8,21 @@ from simpyjobshop.simheuristics.Simheuristic import Simheuristic
 
 
 class SimNearOptimumConfig(BaseConfig):
+    """
+    Configuration for SimNearOptimum simheuristic.
+
+    Parameters
+    ----------
+    det_repr : float | str
+        Deterministic representation ('mean', 'median', or quantile-float).
+    num_sims : int
+        Number of simulations per elite solution.
+    max_size_elite_set : int
+        Maximum number of elite solutions to maintain.
+    frac_budget_final_elites_sim : float
+        Fraction of time budget for final elite simulations.
+    """
+
     det_repr: float | str
     num_sims: int
     max_size_elite_set: int

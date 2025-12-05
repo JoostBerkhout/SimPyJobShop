@@ -28,20 +28,23 @@ class Simheuristic(ABC):
     @abstractmethod
     def run(
         self,
-        model: RandomModel,
-        run_cfg: RunConfig,
+        random_model: RandomModel,
+        run_config: RunConfig,
         run_name: str | None = None,
+        wandb_kwargs: dict[str, Any] | None = None,
     ) -> EliteSolution | None:
         """Execute a simheuristic run.
 
         Parameters
         ----------
-        model : RandomModel
+        random_model : RandomModel
             Model to optimize and simulate.
-        run_cfg : RunConfig
+        run_config : RunConfig
             Runtime settings.
         run_name : str | None
             Optional explicit run name.
+        wandb_kwargs : dict[str, Any] | None
+            Extra args forwarded to `wandb.init`.
 
         Returns
         -------
