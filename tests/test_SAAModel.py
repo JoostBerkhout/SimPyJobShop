@@ -145,4 +145,3 @@ def test_linking_to_core_scenario():
                 task_offset + task_idx for task_idx in core_schedule
             ]
             assert scenario_schedule == expected_schedule
-            print(resource_idx, scenario_idx, core_schedule, scenario_schedule)

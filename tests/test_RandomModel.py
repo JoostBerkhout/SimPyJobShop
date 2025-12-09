@@ -224,11 +224,6 @@ class TestRVsHandlingRandomModel:
                 result = getattr(obj, name)
                 for index in indices:
                     result = result[index]
-                if result != mean + offset:
-                    print(
-                        f"Mismatch in {obj_name}.{attr}: "
-                        f"expected {mean + offset}, got {result}"
-                    )
                 assert result == mean + offset
 
     def test_default(self):
