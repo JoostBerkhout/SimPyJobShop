@@ -103,17 +103,18 @@ def test_deterministic_optimization_logs_and_returns():
             display,
             time_limit,
             num_workers,
-            exclude_solutions,
             initial_solution,
+            exclude_solutions,
             callback,
         ):
-            return types.SimpleNamespace(status="OK", best_cost=123.0)
+            return types.SimpleNamespace(status="OK", objective=123.0)
 
     dummy = DummySimheuristic(BaseConfig())
 
     res = dummy._deterministic_optimization(RM(), time_limit=0.01)
     assert res.status == "OK"
+    assert res.objective == 123.0
 
     events = [m for _, m in dummy.logger.events]
-    assert any("Start solving random model" in m for m in events)
+    assert any("Start solving model" in m for m in events)
     assert any("Solver finished with status" in m for m in events)

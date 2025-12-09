@@ -1,10 +1,13 @@
 from typing import Any
 
-from pyjobshop import Solution, SolveStatus
+from pyjobshop import Solution
 from simpyjobshop import RandomModel
 from simpyjobshop.simheuristics.config import BaseConfig, RunConfig
 from simpyjobshop.simheuristics.EliteSolution import EliteSolution
-from simpyjobshop.simheuristics.Simheuristic import Simheuristic
+from simpyjobshop.simheuristics.Simheuristic import (
+    SOLUTION_FOUND_STATUS,
+    Simheuristic,
+)
 
 
 class SimNearOptimumConfig(BaseConfig):
@@ -27,9 +30,6 @@ class SimNearOptimumConfig(BaseConfig):
     num_sims: int
     max_size_elite_set: int
     frac_budget_final_elites_sim: float
-
-
-SOLUTION_FOUND_STATUS = {SolveStatus.OPTIMAL, SolveStatus.FEASIBLE}
 
 
 class SimNearOptimum(Simheuristic):
@@ -58,7 +58,7 @@ class SimNearOptimum(Simheuristic):
         random_model : RandomModel
             Model to optimize and simulate.
         run_config : RunConfig
-            Runtime configuration.
+            Run configuration.
         run_name : str | None
             Optional name for the run.
         wandb_kwargs : dict[str, Any] | None
@@ -92,7 +92,7 @@ class SimNearOptimum(Simheuristic):
         remaining_time = time_det_opt - self._time_spent_in_run
         while remaining_time > 0:
             result = self._deterministic_optimization(
-                random_model=random_model,
+                model=random_model,
                 time_limit=remaining_time,
                 num_workers=run_config.num_workers,
                 exclude_solutions=exclude_solutions,

@@ -2,12 +2,15 @@ import time
 from abc import ABC, abstractmethod
 from typing import Any
 
-from pyjobshop import Result, Solution
+from pyjobshop import Result, Solution, SolveStatus
 from simpyjobshop import RandomModel
+from simpyjobshop.SAAModel import SAAModel
 from simpyjobshop.simheuristics.config import BaseConfig, RunConfig
 from simpyjobshop.simheuristics.EliteSet import EliteSet
 from simpyjobshop.simheuristics.EliteSolution import EliteSolution
 from simpyjobshop.simheuristics.Logger import Logger
+
+SOLUTION_FOUND_STATUS = {SolveStatus.OPTIMAL, SolveStatus.FEASIBLE}
 
 
 class Simheuristic(ABC):
@@ -92,21 +95,24 @@ class Simheuristic(ABC):
 
     def _deterministic_optimization(
         self,
-        random_model: RandomModel,
+        model: RandomModel | SAAModel,
         time_limit: float,
+        display: bool = False,
         num_workers: int | None = None,
         initial_solution: Solution | None = None,
         exclude_solutions: list[Solution] | None = None,
         callback: object | None = None,
     ) -> Result:
-        """Solve the random model deterministically.
+        """Solve the model deterministically.
 
         Parameters
         ----------
-        random_model : RandomModel
+        model : RandomModel | SAAModel
             Model to solve.
         time_limit : float
             Time limit in seconds.
+        display : bool
+            Whether to display the solver output. Default ``False``.
         num_workers : int | None
             Optional number of workers.
         initial_solution : Solution | None
@@ -121,16 +127,19 @@ class Simheuristic(ABC):
         Result
             Solver result.
         """
-        self.logger.log_event("Start solving random model.")
-        result = random_model.solve(
-            display=False,
+        self.logger.log_event("Start solving model.")
+        result = model.solve(
             time_limit=time_limit,
+            display=display,
             num_workers=num_workers,
-            exclude_solutions=exclude_solutions,
             initial_solution=initial_solution,
+            exclude_solutions=exclude_solutions,
             callback=callback,
         )
-        self.logger.log_event(f"Solver finished with status: {result.status}.")
+        self.logger.log_event(
+            f"Solver finished with status {result.status}"
+            f" and objective {result.objective}."
+        )
         return result
 
     def _add_new_elite(
@@ -179,7 +188,10 @@ class Simheuristic(ABC):
         self.logger.log_event("Creating and simulating new elite solution.")
         new_elite = EliteSolution(solution, rand_model, meta_data)
         new_elite.simulate(num_sims)
-        self.logger.log_event(f"New elite has mean: {new_elite.mean}.")
+        self.logger.log_event(
+            f"New elite has mean: {new_elite.mean}"
+            f" based on {new_elite.num_sims} sims."
+        )
         return new_elite
 
     def _final_sims_elites(self, time_limit: float):
