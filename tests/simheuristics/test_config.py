@@ -114,9 +114,12 @@ class TestRunConfig:
 
     def test_negative_time_limit(self):
         """
-        RunConfig accepts negative time_limit (validation not enforced).
+        RunConfig accepts negative time_limit.
+
+        Note: The config does not enforce positive values for time_limit.
+        This test verifies current behavior - consumers are responsible for
+        validating sensible values.
         """
-        # Note: The config doesn't enforce positive values
         config = RunConfig(time_limit=-1, num_workers=1, use_wandb=False)
         assert config.time_limit == -1
 
@@ -129,9 +132,12 @@ class TestRunConfig:
 
     def test_negative_num_workers(self):
         """
-        RunConfig accepts negative num_workers (validation not enforced).
+        RunConfig accepts negative num_workers.
+
+        Note: The config does not enforce positive values for num_workers.
+        This test verifies current behavior - the calling code must ensure
+        valid values. Negative workers might be used for special modes.
         """
-        # Note: The config doesn't enforce positive values
         config = RunConfig(time_limit=10, num_workers=-1, use_wandb=False)
         assert config.num_workers == -1
 
