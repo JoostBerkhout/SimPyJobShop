@@ -1,5 +1,5 @@
 import numpy as np
-from scipy.stats import poisson, rv_discrete
+from scipy.stats import bernoulli, poisson, rv_discrete
 from scipy.stats._distn_infrastructure import rv_frozen, rv_sample
 
 # TODO: Add general distributions scipy?
@@ -204,7 +204,7 @@ class DiscreteRV:
 
 class SeededPoisson(DiscreteRV):
     """
-    A seeded Poisson random variable.
+    A seeded Poisson random variable.  TODO: Refactor to Poisson
     """
 
     def __init__(self, lam: float, loc: int = 0, seed: int = 0) -> None:
@@ -221,6 +221,28 @@ class SeededPoisson(DiscreteRV):
             The seed for the random number generator. Defaults to 0.
         """
         super().__init__(poisson(mu=lam, loc=loc), seed)
+
+
+class Bernoulli(DiscreteRV):
+    """
+    A Bernoulli random variable.
+
+    A Bernoulli random variable takes value 1 with probability p
+    and value 0 with probability (1-p).
+    """
+
+    def __init__(self, p: float, seed: int = 0) -> None:
+        """
+        Initializes the Bernoulli random variable.
+
+        Parameters
+        ----------
+        p : float
+            Probability of success (value 1). Must be in [0, 1].
+        seed : int, optional
+            The seed for the random number generator. Defaults to 0.
+        """
+        super().__init__(bernoulli(p=p), seed)
 
 
 class CustomRV(DiscreteRV):

@@ -1,3 +1,4 @@
+from .DiscreteRV import Bernoulli as Bernoulli
 from .DiscreteRV import CustomRV as CustomRV
 from .DiscreteRV import DiscreteRV as DiscreteRV
 from .DiscreteRV import SeededPoisson as SeededPoisson

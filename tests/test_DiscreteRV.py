@@ -3,6 +3,7 @@ import pytest
 from scipy.stats import binom, poisson, rv_discrete
 
 from simpyjobshop.DiscreteRV import (
+    Bernoulli,
     CustomRV,
     DiscreteRV,
     SeededPoisson,
@@ -80,6 +81,68 @@ def test_seeded_poisson_mean_var():
 
     assert sp.mean() == pytest.approx(lam)
     assert sp.var() == pytest.approx(lam)
+
+
+def test_bernoulli_rvs():
+    """
+    Test random variate sampling (RVS) from Bernoulli.
+    """
+    p = 0.3
+    b = Bernoulli(p=p, seed=42)
+
+    samples = b.rvs(size=10)
+    assert isinstance(samples, np.ndarray)
+    assert len(samples) == 10
+
+    # Test that sampling is deterministic with the same seed
+    b2 = Bernoulli(p=p, seed=42)
+    samples2 = b2.rvs(size=10)
+    np.testing.assert_array_equal(samples, samples2)
+
+
+def test_bernoulli_mean_var():
+    """
+    Test mean and variance computation of Bernoulli.
+    """
+    p = 0.3
+    b = Bernoulli(p=p, seed=42)
+
+    assert b.mean() == pytest.approx(p)
+    assert b.var() == pytest.approx(p * (1 - p))
+
+
+def test_bernoulli_extreme_probabilities():
+    """
+    Test Bernoulli with extreme probabilities p=0 and p=1.
+    """
+    # p = 0: always returns 0
+    b0 = Bernoulli(p=0.0, seed=42)
+    assert b0.mean() == 0.0
+    assert b0.var() == 0.0
+    samples0 = b0.rvs(size=5)
+    np.testing.assert_array_equal(samples0, np.zeros(5))
+
+    # p = 1: always returns 1
+    b1 = Bernoulli(p=1.0, seed=42)
+    assert b1.mean() == 1.0
+    assert b1.var() == 0.0
+    samples1 = b1.rvs(size=5)
+    np.testing.assert_array_equal(samples1, np.ones(5))
+
+
+def test_bernoulli_extreme_prob():
+    """
+    Test Bernoulli with extreme probabilities p=0 and p=1.
+    """
+    b0 = Bernoulli(p=0.0, seed=0)
+    assert b0.mean() == 0.0
+    samples0 = b0.rvs(size=5)
+    np.testing.assert_array_equal(samples0, np.zeros(5))
+
+    b1 = Bernoulli(p=1.0, seed=0)
+    assert b1.mean() == 1.0
+    samples1 = b1.rvs(size=5)
+    np.testing.assert_array_equal(samples1, np.ones(5))
 
 
 def test_custom_rv_valid_distribution():

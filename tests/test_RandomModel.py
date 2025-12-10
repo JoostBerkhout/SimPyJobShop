@@ -16,12 +16,14 @@ from pyjobshop import (
     Task,
     TaskData,
 )
-from simpyjobshop.DiscreteRV import CustomRV
+from simpyjobshop.DiscreteRV import Bernoulli, CustomRV
 from simpyjobshop.RandomModel import RandomModel
 from simpyjobshop.RandomParams import RandomParams
+from simpyjobshop.solvers.ortools import SimCPModel
 from tests.example_problems import (
     one_machine_optional_task,
     one_machine_with_setup,
+    two_machines_with_random_optional_task,
     two_machines_with_setup,
 )
 
@@ -115,14 +117,18 @@ def full_random_model() -> (
     count_rvs = 0
     means: dict[str, dict[str, int]] = defaultdict(dict)
 
-    def make_rv(obj_name: str, attr_name: str) -> CustomRV:
+    def make_rv(obj_name: str, attr_name: str) -> CustomRV | Bernoulli:
         """
         Create a CustomRV with unique means.
         """
         nonlocal count_rvs
         count_rvs += 1
-        means[obj_name][attr_name] = count_rvs
-        return CustomRV([count_rvs - 1, count_rvs + 1], [0.5, 0.5])
+        if attr_name == "optional":
+            means[obj_name][attr_name] = 0
+            return Bernoulli(p=0.5)
+        else:
+            means[obj_name][attr_name] = count_rvs
+            return CustomRV([count_rvs - 1, count_rvs + 1], [0.5, 0.5])
 
     job = rand_model.add_job(
         weight=make_rv("job", "weight"),
@@ -137,6 +143,7 @@ def full_random_model() -> (
         latest_start=make_rv("task1", "latest_start"),
         earliest_end=make_rv("task1", "earliest_end"),
         latest_end=make_rv("task1", "latest_end"),
+        optional=make_rv("task1", "optional"),
     )
     task2 = rand_model.add_task(job=job)
 
@@ -220,16 +227,24 @@ class TestRVsHandlingRandomModel:
         for obj_name, attrs in means.items():
             obj = pyjobshop_objects[obj_name]
             for attr, mean in attrs.items():
+                # Determine offset correction for optional boolean parameter
+                # (to deal with their different support, {mean=0, 1} vs.
+                #  {mean-1, mean, mean+1} for optional and others, resp.)
+                is_boolean = attr == "optional"
+                below_support = offset <= -1
+                boolean_correction = is_boolean and below_support
+
                 name, indices = RandomParams.parse_flat_param_name(attr)
                 result = getattr(obj, name)
                 for index in indices:
                     result = result[index]
-                if result != mean + offset:
+                exp_result = mean + offset + boolean_correction
+                if result != exp_result:
                     print(
                         f"Mismatch in {obj_name}.{attr}: "
-                        f"expected {mean + offset}, got {result}"
+                        f"expected {exp_result}, got {result}"
                     )
-                assert result == mean + offset
+                assert result == exp_result
 
     def test_default(self):
         """
@@ -286,7 +301,10 @@ class TestRVsHandlingRandomModel:
         for obj_name, attrs in means.items():
             obj_id = id(pyjobshop_objects[obj_name])
             for attr, mean in attrs.items():
-                rv = CustomRV([mean - 1, mean + 1], [0.5, 0.5])
+                if attr == "optional":
+                    rv = Bernoulli(p=0.5)
+                else:
+                    rv = CustomRV([mean - 1, mean + 1], [0.5, 0.5])
                 rv_param = params_rvs[obj_id][attr]
 
                 assert rv_param == rv
@@ -979,3 +997,45 @@ class TestMapArgsToKwargs:
 
         result = RandomModel._map_args_to_kwargs(example_func)
         assert result == {}
+
+
+find_schedule_per_resource = SimCPModel.find_schedule_per_resource
+
+
+def test_two_machines_with_random_optional_task():
+    """
+    Test that a task with a random optional parameter can be assigned to
+    two machines without errors.
+    """
+    rand_model = two_machines_with_random_optional_task()
+
+    # With means: 2nd task is not optional and thus present
+    result = rand_model.solve(display=False)
+    schedule = find_schedule_per_resource(result.best)
+    assert result.objective == 2
+    assert schedule[0] == [0]
+    assert schedule[1] == [1]
+
+    # With quantile of 1.0: 2nd task is optional so not present
+    rand_model.set_quantile_data(1.0)
+    result = rand_model.solve(display=False)
+    schedule = find_schedule_per_resource(result.best)
+    assert result.objective == 1
+    assert schedule[0] == []
+    assert schedule[1] == [0]
+
+    # With first sample: 2nd task is optional so not present
+    rand_model.set_random_data()
+    result = rand_model.solve(display=False)
+    schedule = find_schedule_per_resource(result.best)
+    assert result.objective == 1
+    assert schedule[0] == []
+    assert schedule[1] == [0]
+
+    # With 2nd sample: 2nd task is not optional and thus present
+    rand_model.set_random_data()
+    result = rand_model.solve(display=False)
+    schedule = find_schedule_per_resource(result.best)
+    assert result.objective == 2
+    assert schedule[0] == [0]
+    assert schedule[1] == [1]

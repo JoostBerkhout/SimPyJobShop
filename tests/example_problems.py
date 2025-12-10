@@ -1,5 +1,5 @@
 from pyjobshop import MAX_VALUE
-from simpyjobshop import CustomRV, DiscreteRV, SeededPoisson
+from simpyjobshop import Bernoulli, CustomRV, DiscreteRV, SeededPoisson
 from simpyjobshop.RandomModel import RandomModel
 
 
@@ -130,5 +130,25 @@ def euro_25_example() -> RandomModel:
             else:
                 rv_duration = CustomRV([task_idx + 1], [1.0])
             rand_model.add_mode(task, machine, rv_duration)
+
+    return rand_model
+
+
+def two_machines_with_random_optional_task() -> RandomModel:
+    """
+    Returns a two machine scheduling model with a random optional task.
+    """
+
+    rand_model = RandomModel()
+    rand_model.set_objective(weight_makespan=1, weight_total_tardiness=10)
+    job = rand_model.add_job(due_date=2)
+    machine1, machine2 = [rand_model.add_machine() for _ in range(2)]
+    task1 = rand_model.add_task(job=job)
+    optional_rv = Bernoulli(p=0.3, seed=42)  # first samples are 1, 0, 1, 0, 0
+    task2 = rand_model.add_task(job=job, optional=optional_rv)
+    rand_model.add_mode(task1, machine1, 2)
+    rand_model.add_mode(task1, machine2, 1)
+    rand_model.add_mode(task2, machine1, 3)
+    rand_model.add_mode(task2, machine2, 2)
 
     return rand_model

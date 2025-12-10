@@ -23,7 +23,7 @@ from pyjobshop.ProblemData import (
     StartBeforeEnd,
     StartBeforeStart,
 )
-from simpyjobshop.DiscreteRV import DiscreteRV
+from simpyjobshop.DiscreteRV import Bernoulli, DiscreteRV
 from simpyjobshop.RandomParams import RandomParams
 from simpyjobshop.solve import solve
 from simpyjobshop.solvers.ortools import SimCPModel
@@ -281,7 +281,7 @@ class RandomModel(Model):
         latest_end: int | DiscreteRV = MAX_VALUE,
         allow_idle: bool = False,
         allow_breaks: bool = False,
-        optional: bool = False,
+        optional: bool | Bernoulli = False,
         *,
         name: str = "",
     ) -> Task:
