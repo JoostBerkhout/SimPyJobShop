@@ -74,6 +74,81 @@ class SAAModel(Model):
         """Whether a core scenario has already been added."""
         return self._core_scenario is not None
 
+    def set_objective(
+        self,
+        weight_makespan: int = 0,
+        weight_tardy_jobs: int = 0,
+        weight_total_tardiness: int = 0,
+        weight_total_flow_time: int = 0,
+        weight_total_earliness: int = 0,
+        weight_max_tardiness: int = 0,
+        weight_total_setup_time: int = 0,
+    ) -> Objective:
+        """
+        Sets the objective function in this model.
+
+        Parameters
+        ----------
+        weight_makespan : int
+            Weight for makespan objective.
+        weight_tardy_jobs : int
+            Weight for tardy jobs objective.
+        weight_total_tardiness : int
+            Weight for total tardiness objective.
+        weight_total_flow_time : int
+            Weight for total flow time objective.
+        weight_total_earliness : int
+            Weight for total earliness objective.
+        weight_max_tardiness : int
+            Weight for max tardiness objective.
+        weight_total_setup_time : int
+            Weight for total setup time objective.
+
+        Returns
+        -------
+        Objective
+            The objective function.
+
+        Raises
+        ------
+        NotImplementedError
+            If makespan or max_tardiness weights are greater than 0.
+
+        Notes
+        -----
+        Makespan and max_tardiness objectives are not supported in SAA
+        models because they are not additive across scenarios. These
+        objectives need to be calculated per scenario first before
+        aggregation.
+
+        TODO: Implement support for makespan and max_tardiness by
+              computing these objectives per scenario and then
+              aggregating the results appropriately.
+        """
+        if weight_makespan > 0:
+            raise NotImplementedError(
+                "Makespan objective is not supported in SAAModel. "
+                "Makespan is not additive across scenarios and requires "
+                "per-scenario calculation before aggregation."
+            )
+        if weight_max_tardiness > 0:
+            raise NotImplementedError(
+                "Max tardiness objective is not supported in SAAModel. "
+                "Max tardiness is not additive across scenarios and "
+                "requires per-scenario calculation before aggregation."
+            )
+
+        self._objective = Objective(
+            weight_makespan=weight_makespan,
+            weight_tardy_jobs=weight_tardy_jobs,
+            weight_total_tardiness=weight_total_tardiness,
+            weight_total_flow_time=weight_total_flow_time,
+            weight_total_earliness=weight_total_earliness,
+            weight_max_tardiness=weight_max_tardiness,
+            weight_total_setup_time=weight_total_setup_time,
+        )
+        return self._objective
+
     def add_scenario_samples(self, rand_model: RandomModel, N: int):
         """
         Add N deterministic scenarios sampled from ``rand_model``.

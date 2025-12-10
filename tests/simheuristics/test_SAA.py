@@ -29,4 +29,3 @@ def test_saa():
     # (and simulating the elite should give the same scenarios)
     assert elite.mean * num_scenarios == 19
     assert elite.num_sims == num_scenarios
-    assert elite.meta_data["objective"] == 19

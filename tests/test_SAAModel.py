@@ -1,3 +1,5 @@
+import pytest
+
 from simpyjobshop.SAAModel import SAAModel
 from simpyjobshop.solvers.ortools import SimCPModel
 from tests.example_problems import euro_25_example, one_random_machine_for_saa
@@ -99,6 +101,52 @@ def test_saa_model_exclude_best_solution():
     schedule = find_schedule_per_resource(result.best)
     assert schedule[0] == [1, 0]
     assert result.objective == 20
+
+
+def test_set_objective_raises_for_makespan():
+    """
+    Tests that set_objective raises NotImplementedError for makespan.
+    """
+    saa_model = SAAModel()
+
+    msg = "Makespan objective is not supported"
+    with pytest.raises(NotImplementedError, match=msg):
+        saa_model.set_objective(weight_makespan=1)
+
+
+def test_set_objective_raises_for_max_tardiness():
+    """
+    Tests that set_objective raises NotImplementedError for max_tardiness.
+    """
+    saa_model = SAAModel()
+
+    msg = "Max tardiness objective is not supported"
+    with pytest.raises(NotImplementedError, match=msg):
+        saa_model.set_objective(weight_max_tardiness=1)
+
+
+def test_set_objective_works_for_additive_objectives():
+    """
+    Tests that set_objective works correctly for additive objectives.
+    """
+    saa_model = SAAModel()
+
+    # These should work fine
+    obj = saa_model.set_objective(
+        weight_tardy_jobs=1,
+        weight_total_tardiness=2,
+        weight_total_flow_time=3,
+        weight_total_earliness=4,
+        weight_total_setup_time=5,
+    )
+
+    assert obj.weight_tardy_jobs == 1
+    assert obj.weight_total_tardiness == 2
+    assert obj.weight_total_flow_time == 3
+    assert obj.weight_total_earliness == 4
+    assert obj.weight_total_setup_time == 5
+    assert obj.weight_makespan == 0
+    assert obj.weight_max_tardiness == 0
 
 
 def test_linking_to_core_scenario():
