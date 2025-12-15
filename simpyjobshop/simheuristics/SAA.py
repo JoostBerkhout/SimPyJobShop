@@ -13,6 +13,7 @@ from simpyjobshop.simheuristics.Simheuristic import (
     SOLUTION_FOUND_STATUS,
     Simheuristic,
 )
+from simpyjobshop.simheuristics.SolutionCallback import SolutionCallback
 
 
 class SAAConfig(BaseConfig):
@@ -27,6 +28,7 @@ class SAAConfig(BaseConfig):
     """
 
     num_scenarios: int
+    track_found_solutions: bool = False  # TODO: Obergurgl feature
 
 
 class SAA(Simheuristic):
@@ -74,7 +76,7 @@ class SAA(Simheuristic):
         """
         self._init_run(run_config, run_name, wandb_kwargs)
         saa_model = self._build_saa_model(random_model)
-        result = self._solve_saa_model(saa_model, run_config)
+        result = self._solve_saa_model(saa_model, random_model, run_config)
 
         if result is None:
             return None
@@ -108,14 +110,22 @@ class SAA(Simheuristic):
         return saa_model
 
     def _solve_saa_model(
-        self, saa_model: SAAModel, run_config: RunConfig
+        self,
+        saa_model: SAAModel,
+        random_model: RandomModel,
+        run_config: RunConfig,
     ) -> Result | None:
         """Solve the SAA model.
+
+        TODO: rand_model is only needed for callback sims for some testing.
+            Perhaps only log objectives?
 
         Parameters
         ----------
         saa_model : SAAModel
             SAA model to solve.
+        random_model : RandomModel
+            Original random model.
         run_config : RunConfig
             Run configuration.
 
@@ -125,18 +135,76 @@ class SAA(Simheuristic):
             Solver result if solution found, else None.
         """
         remaining_time = run_config.time_limit - self._time_spent_in_run
+        if self.config.track_found_solutions:
+            callback = SolutionCallback(
+                self._create_callback_fun(random_model, self)
+            )
+        else:
+            callback = None
         result = self._deterministic_optimization(
             model=saa_model,
             time_limit=remaining_time,
             num_workers=run_config.num_workers,
+            callback=callback,
         )
         if result.status not in SOLUTION_FOUND_STATUS:
             self.logger.log_event("No solution found.")
             return None
         return result
 
+    @staticmethod
+    def _create_callback_fun(
+        random_model: RandomModel, simheuristic: Simheuristic
+    ):
+        """Create callback invoked when a new solution is found.
+
+        Parameters
+        ----------
+        random_model : RandomModel
+            Model providing stochastic evaluation.
+        simheuristic : Simheuristic
+            Instance managing logging and elite set.
+
+        Returns
+        -------
+        callable
+            Function receiving `SolutionCallback` and updating elite set.
+
+        TODO: Added for testing.
+        TODO: Also almost completely present in StandardSimheuristic.
+        """
+
+        def callback_fun(cb: SolutionCallback):
+            simheuristic.logger.log_event("Solution callback triggered.")
+            assert cb.solution_convertor is not None
+            saa_solution = cb.solution_convertor(cb)
+
+            solution = SAA._extract_solution_from_saa(
+                saa_solution, random_model
+            )
+            new_solution = simheuristic.elite_set.is_new_schedule(solution)
+
+            if new_solution:
+                new_elite = simheuristic._create_and_sim_elite(
+                    solution=solution,
+                    rand_model=random_model,
+                    num_sims=simheuristic.config.num_scenarios,
+                    meta_data={
+                        "objective": cb.objective_value,
+                        "time_spent": simheuristic._time_spent_in_run,
+                    },
+                )
+                simheuristic._add_new_elite(new_elite)
+            else:
+                simheuristic.logger.log_event(
+                    "Solution callback: solution already in elite set."
+                )
+
+        return callback_fun
+
+    @staticmethod
     def _extract_solution_from_saa(
-        self, saa_solution: Solution, random_model: RandomModel
+        saa_solution: Solution, random_model: RandomModel
     ) -> Solution:
         """Extract first scenario solution from SAA solution.
 
