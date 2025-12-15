@@ -1,5 +1,5 @@
 from pyjobshop import MAX_VALUE
-from simpyjobshop import Bernoulli, CustomRV, DiscreteRV, SeededPoisson
+from simpyjobshop import Bernoulli, CustomRV, DiscreteRV, Poisson
 from simpyjobshop.RandomModel import RandomModel
 
 
@@ -126,7 +126,7 @@ def euro_25_example() -> RandomModel:
     for task_idx, task in enumerate(tasks):
         for machine in machines:
             if task_idx == 1:
-                rv_duration = SeededPoisson(2)
+                rv_duration = Poisson(2)
             else:
                 rv_duration = CustomRV([task_idx + 1], [1.0])
             rand_model.add_mode(task, machine, rv_duration)

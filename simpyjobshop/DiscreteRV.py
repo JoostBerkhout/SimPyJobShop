@@ -202,9 +202,9 @@ class DiscreteRV:
         self.rng = np.random.default_rng(self.seed)
 
 
-class SeededPoisson(DiscreteRV):
+class Poisson(DiscreteRV):
     """
-    A seeded Poisson random variable.  TODO: Refactor to Poisson
+    A seeded Poisson random variable.
     """
 
     def __init__(self, lam: float, loc: int = 0, seed: int = 0) -> None:

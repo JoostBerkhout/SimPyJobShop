@@ -6,7 +6,7 @@ from simpyjobshop.DiscreteRV import (
     Bernoulli,
     CustomRV,
     DiscreteRV,
-    SeededPoisson,
+    Poisson,
 )
 
 
@@ -47,10 +47,10 @@ def test_discrete_rv_ppf():
 
 def test_seeded_poisson_rvs():
     """
-    Test random variate sampling (RVS) from SeededPoisson.
+    Test random variate sampling (RVS) from Poisson.
     """
     lam = 7
-    sp = SeededPoisson(lam=lam, seed=0)
+    sp = Poisson(lam=lam, seed=0)
 
     samples = sp.rvs(size=10)
     assert isinstance(samples, np.ndarray)
@@ -60,11 +60,11 @@ def test_seeded_poisson_rvs():
 
 def test_seeded_loc_poisson_rvs():
     """
-    Test SeededPoisson random variate sampling (RVS) with location (loc).
+    Test Poisson random variate sampling (RVS) with location (loc).
     """
     lam = 7
     loc = 5
-    sp = SeededPoisson(lam=lam, loc=loc, seed=0)
+    sp = Poisson(lam=lam, loc=loc, seed=0)
 
     samples = sp.rvs(size=10)
     assert isinstance(samples, np.ndarray)
@@ -74,10 +74,10 @@ def test_seeded_loc_poisson_rvs():
 
 def test_seeded_poisson_mean_var():
     """
-    Test mean and variance computation of SeededPoisson.
+    Test mean and variance computation of Poisson.
     """
     lam = 7
-    sp = SeededPoisson(lam=lam, seed=0)
+    sp = Poisson(lam=lam, seed=0)
 
     assert sp.mean() == pytest.approx(lam)
     assert sp.var() == pytest.approx(lam)

@@ -77,7 +77,7 @@ def test_create_and_add_elite_and_final_sims(monkeypatch):
 
     # Replace EliteSolution in the Simheuristic module with our Dummy
     module_path = "simpyjobshop.simheuristics.Simheuristic"
-    simheuristic_module = sys.modulesmodule_path[module_path]
+    simheuristic_module = sys.modules[module_path]
     monkeypatch.setattr(simheuristic_module, "EliteSolution", DummyElite)
 
     dummy = DummySimheuristic(BaseConfig())
