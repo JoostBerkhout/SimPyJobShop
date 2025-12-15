@@ -1,9 +1,9 @@
+import sys
 import time
 import types
 
 import pytest
 
-import simpyjobshop.simheuristics.Simheuristic as simheuristic_mod
 from simpyjobshop.simheuristics.config import (
     DEFAULT_RUN_CONFIG,
     BaseConfig,
@@ -75,8 +75,10 @@ def test_create_and_add_elite_and_final_sims(monkeypatch):
         def num_sims(self) -> int:
             return self._num_sims
 
-    # Replace EliteSolution used inside Simheuristic with our Dummy
-    monkeypatch.setattr(simheuristic_mod, "EliteSolution", DummyElite)
+    # Replace EliteSolution in the Simheuristic module with our Dummy
+    module_path = "simpyjobshop.simheuristics.Simheuristic"
+    simheuristic_module = sys.modulesmodule_path[module_path]
+    monkeypatch.setattr(simheuristic_module, "EliteSolution", DummyElite)
 
     dummy = DummySimheuristic(BaseConfig())
 
