@@ -6,7 +6,7 @@ from ortools.sat.python.cp_model import (
 
 from pyjobshop import Solution
 
-CallbackFun: TypeAlias = Callable[[Solution], None]
+CallbackFun: TypeAlias = Callable[["SolutionCallback"], None]
 SolutionConverter: TypeAlias = Callable[[CpSolverSolutionCallback], Solution]
 
 
@@ -14,10 +14,13 @@ class SolutionCallback(CpSolverSolutionCallback):
     """Callback for OR-Tools CP-SAT that invokes a user function on each
     solution.
 
+    The user callback receives `self` (SolutionCallback instance) and can
+    call `self.solution_convertor(self)` to obtain the current solution.
+
     Parameters
     ----------
     callback_fun : CallbackFun
-        Function to call with each new solution.
+        Function to call with self on each new solution.
     """
 
     def __init__(self, callback_fun: CallbackFun):
@@ -50,7 +53,7 @@ class SolutionCallback(CpSolverSolutionCallback):
                 "set_solution_convertor() before solving."
             )
         try:
-            self.callback_fun(self.solution_convertor(self))
+            self.callback_fun(self)
         except Exception as e:
             print(
                 f"An error occurred in on_solution_callback(). We catch it"

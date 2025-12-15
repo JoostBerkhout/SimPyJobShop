@@ -17,7 +17,9 @@ class TestSolutionCallback:
     def test_invokes_callback_with_converted_solution(self):
         calls: list[Solution] = []
 
-        def user_callback(sol: Solution):
+        def user_callback(cb: SolutionCallback):
+            assert cb.solution_convertor is not None
+            sol = cb.solution_convertor(cb)
             assert isinstance(sol, Solution)
             calls.append(sol)
 
@@ -33,7 +35,7 @@ class TestSolutionCallback:
         assert isinstance(calls[0], Solution)
 
     def test_no_converter_set_raises_runtime_error(self):
-        def user_callback(_sol: Solution):
+        def user_callback(_cb: SolutionCallback):
             pass
 
         cb = SolutionCallback(callback_fun=user_callback)
@@ -41,7 +43,7 @@ class TestSolutionCallback:
             cb.on_solution_callback()
 
     def test_exception_in_callback_is_caught(self, capsys):
-        def user_callback(_sol: Solution):
+        def user_callback(_cb: SolutionCallback):
             raise RuntimeError("Callback error!")
 
         cb = SolutionCallback(callback_fun=user_callback)
