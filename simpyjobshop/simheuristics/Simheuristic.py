@@ -5,7 +5,11 @@ from typing import Any
 from pyjobshop import Result, Solution, SolveStatus
 from simpyjobshop import RandomModel
 from simpyjobshop.SAAModel import SAAModel
-from simpyjobshop.simheuristics.config import BaseConfig, RunConfig
+from simpyjobshop.simheuristics.config import (
+    DEFAULT_RUN_CONFIG,
+    BaseConfig,
+    RunConfig,
+)
 from simpyjobshop.simheuristics.EliteSet import EliteSet
 from simpyjobshop.simheuristics.EliteSolution import EliteSolution
 from simpyjobshop.simheuristics.Logger import Logger
@@ -32,7 +36,7 @@ class Simheuristic(ABC):
     def run(
         self,
         random_model: RandomModel,
-        run_config: RunConfig,
+        run_config: RunConfig = DEFAULT_RUN_CONFIG,
         run_name: str | None = None,
         wandb_kwargs: dict[str, Any] | None = None,
     ) -> EliteSolution | None:
@@ -42,8 +46,8 @@ class Simheuristic(ABC):
         ----------
         random_model : RandomModel
             Model to optimize and simulate.
-        run_config : RunConfig
-            Runtime settings.
+        run_config : RunConfig, optional
+            Runtime settings. If not provided, uses default configuration.
         run_name : str | None
             Optional explicit run name.
         wandb_kwargs : dict[str, Any] | None
@@ -143,7 +147,7 @@ class Simheuristic(ABC):
         return result
 
     def _add_new_elite(
-        self, elite: EliteSolution, max_size_elite_set: int | None
+        self, elite: EliteSolution, max_size_elite_set: int | None = None
     ):
         """Add an elite and cap elite set size.
 
@@ -151,8 +155,8 @@ class Simheuristic(ABC):
         ----------
         elite : EliteSolution
             Elite to add.
-        max_size_elite_set : int | None
-            Keep only top-n if given.
+        max_size_elite_set : int | None, optional
+            Keep only top-n elites if given. Default is ``None`` (no limit).
         """
         self.logger.log_event(f"Adding elite with mean: {elite.mean}.")
         self.elite_set.add(elite)

@@ -4,7 +4,11 @@ import types
 import pytest
 
 import simpyjobshop.simheuristics.Simheuristic as simheuristic_mod
-from simpyjobshop.simheuristics.config import BaseConfig, RunConfig
+from simpyjobshop.simheuristics.config import (
+    DEFAULT_RUN_CONFIG,
+    BaseConfig,
+    RunConfig,
+)
 from simpyjobshop.simheuristics.Simheuristic import Simheuristic
 
 
@@ -14,7 +18,7 @@ class DummySimheuristic(Simheuristic):
     def run(
         self,
         random_model,
-        run_config: RunConfig,
+        run_config: RunConfig = DEFAULT_RUN_CONFIG,
         run_name: str | None = None,
         wandb_kwargs: dict[str, object] | None = None,
     ):

@@ -2,7 +2,11 @@ from typing import Any
 
 from pyjobshop import Solution
 from simpyjobshop import RandomModel
-from simpyjobshop.simheuristics.config import BaseConfig, RunConfig
+from simpyjobshop.simheuristics.config import (
+    DEFAULT_RUN_CONFIG,
+    BaseConfig,
+    RunConfig,
+)
 from simpyjobshop.simheuristics.EliteSolution import EliteSolution
 from simpyjobshop.simheuristics.Simheuristic import (
     SOLUTION_FOUND_STATUS,
@@ -47,7 +51,7 @@ class SimNearOptimum(Simheuristic):
     def run(
         self,
         random_model: RandomModel,
-        run_config: RunConfig,
+        run_config: RunConfig = DEFAULT_RUN_CONFIG,
         run_name: str | None = None,
         wandb_kwargs: dict[str, Any] | None = None,
     ) -> EliteSolution | None:
@@ -57,8 +61,8 @@ class SimNearOptimum(Simheuristic):
         ----------
         random_model : RandomModel
             Model to optimize and simulate.
-        run_config : RunConfig
-            Run configuration.
+        run_config : RunConfig, optional
+            Run configuration. If not provided, uses default configuration.
         run_name : str | None
             Optional name for the run.
         wandb_kwargs : dict[str, Any] | None

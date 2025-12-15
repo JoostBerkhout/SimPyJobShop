@@ -1,3 +1,5 @@
+import os
+
 from pydantic import BaseModel
 
 
@@ -28,14 +30,21 @@ class RunConfig(BaseConfig):
 
     Parameters
     ----------
-    time_limit : int | float
+    time_limit : int | float, optional
         Total time budget in seconds for the simheuristic run.
-    num_workers : int
+        Default is 10 seconds.
+    num_workers : int, optional
         Number of parallel workers for optimization solver.
-    use_wandb : bool
+        Default is the number of available CPUs.
+    use_wandb : bool, optional
         Whether to enable Weights & Biases logging.
+        Default is False.
     """
 
-    time_limit: int | float
-    num_workers: int
-    use_wandb: bool
+    time_limit: int | float = 10
+    num_workers: int = os.cpu_count() or 1
+    use_wandb: bool = False
+
+
+# Module-level singleton for default run configuration
+DEFAULT_RUN_CONFIG = RunConfig()
