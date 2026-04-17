@@ -1,5 +1,7 @@
 from collections import defaultdict
 
+import pytest
+
 from pyjobshop import (
     MAX_VALUE,
     EndBeforeEnd,
@@ -290,6 +292,42 @@ class TestRVsHandlingRandomModel:
         rand_model.set_quantile_data(0.01)
 
         self.compare_relative_to_mean(means, pyjobshop_objects, -1)
+
+    def test_set_data_mean(self):
+        """
+        Test that set_data("mean") sets params to their mean values.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+        rand_model.set_random_data()
+        rand_model.set_data("mean")
+
+        self.compare_relative_to_mean(means, pyjobshop_objects)
+
+    def test_set_data_quantile(self):
+        """
+        Test that set_data(1.0) sets params to their max values.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+        rand_model.set_data(1.0)
+
+        self.compare_relative_to_mean(means, pyjobshop_objects, 1)
+
+    def test_set_data_quantile_zero(self):
+        """
+        Test that set_data(0.0) sets params to their min values.
+        """
+        rand_model, pyjobshop_objects, means = full_random_model()
+        rand_model.set_data(0.0)
+
+        self.compare_relative_to_mean(means, pyjobshop_objects, -2)
+
+    def test_set_data_invalid(self):
+        """
+        Test that set_data raises ValueError for invalid input.
+        """
+        rand_model, _, _ = full_random_model()
+        with pytest.raises(ValueError):
+            rand_model.set_data("invalid")
 
     def test_reset_rngs(self):
         """

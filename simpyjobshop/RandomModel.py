@@ -422,6 +422,32 @@ class RandomModel(Model):
         """
         pass
 
+    def set_data(self, det_repr: float | str = "mean"):
+        """
+        Sets all model's random parameters to a deterministic
+        representation.
+
+        Parameters
+        ----------
+        det_repr : float | str
+            If ``"mean"``, sets parameters to their mean values.
+            If a float ``p`` in [0, 1], sets parameters to their
+            ``p``-quantile values.
+
+        Raises
+        ------
+        ValueError
+            If ``det_repr`` is not ``"mean"`` or a float.
+        """
+        if det_repr == "mean":
+            self.set_mean_data()
+        elif isinstance(det_repr, float):
+            self.set_quantile_data(det_repr)
+        else:
+            raise ValueError(
+                f"det_repr must be 'mean' or a float, got {det_repr!r}"
+            )
+
     def set_random_data(self):
         """
         Sets all model's random parameters to their random samples.
