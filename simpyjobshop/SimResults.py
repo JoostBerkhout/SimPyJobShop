@@ -232,7 +232,7 @@ class SimResults:
         Plots a histogram of optimal objective values.
 
         Only optimal results are included in the histogram. Optionally
-        displays mean and standard deviation as vertical lines.
+        displays mean and 95% confidence interval as vertical lines.
 
         Parameters
         ----------
@@ -247,7 +247,7 @@ class SimResults:
         figsize : tuple[float, float], optional
             Figure size as (width, height). Default is (10, 6).
         show_stats : bool, optional
-            Whether to show mean and std lines. Default is True.
+            Whether to show mean and 95% CI lines. Default is True.
         **kwargs
             Additional arguments passed to plt.hist().
 
@@ -275,10 +275,12 @@ class SimResults:
         fig, ax = plt.subplots(figsize=figsize)
         ax.hist(objectives, bins=bins, edgecolor="black", **kwargs)
 
-        # Add mean and std lines if requested
+        # Add mean and 95% CI lines if requested
         if show_stats:
             mean_val = self.mean
-            std_val = self.std
+            margin = 1.96 * self.std / np.sqrt(self.num_optimal)
+            ci_lower = mean_val - margin
+            ci_upper = mean_val + margin
 
             ax.axvline(
                 mean_val,
@@ -288,15 +290,14 @@ class SimResults:
                 label=f"Mean: {mean_val:.2f}",
             )
             ax.axvline(
-                mean_val - std_val,
+                ci_lower,
                 color="orange",
                 linestyle=":",
                 linewidth=1.5,
-                label=f"Mean ± Std: [{mean_val - std_val:.2f}, "
-                f"{mean_val + std_val:.2f}]",
+                label=f"95% CI: [{ci_lower:.2f}, {ci_upper:.2f}]",
             )
             ax.axvline(
-                mean_val + std_val,
+                ci_upper,
                 color="orange",
                 linestyle=":",
                 linewidth=1.5,
