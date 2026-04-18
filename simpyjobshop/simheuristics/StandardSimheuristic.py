@@ -125,6 +125,8 @@ class StandardSimheuristic(Simheuristic):
             Function receiving `SolutionCallback` and updating elite set.
 
         TODO: Storing `random_model` in the simheuristic could simplify this.
+            But it does lead to a closer connection between the simheuristic
+            and the model, which may not be ideal for modularity.
         """
 
         def callback_fun(cb: SolutionCallback):
@@ -134,6 +136,7 @@ class StandardSimheuristic(Simheuristic):
             new_solution = simheuristic.elite_set.is_new_schedule(solution)
 
             if new_solution:
+                simheuristic.logger.log_metric("Objective", cb.objective_value)
                 new_elite = simheuristic._create_and_sim_elite(
                     solution=solution,
                     rand_model=random_model,

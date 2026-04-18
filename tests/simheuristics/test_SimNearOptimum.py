@@ -4,19 +4,9 @@ from simpyjobshop.simheuristics.SimNearOptimum import (
     SimNearOptimumConfig,
 )
 from tests.example_problems import one_random_machine
+from tests.simheuristics.helpers import get_logged_objectives
 
 _RUN_CFG = RunConfig(time_limit=1, num_workers=1, use_wandb=False)
-
-
-def _parse_obj(event_msg: str) -> float:
-    """Extract objective value from a logged metric message."""
-    return float(event_msg.split("=")[1].strip().split()[0])
-
-
-def _get_logged_objectives(events: list) -> list[float]:
-    """Extract all logged objective values from events."""
-    obj_evts = [m for _, m in events if m.startswith("Metric: Objective")]
-    return [_parse_obj(ev) for ev in obj_evts]
 
 
 def _run_sim_near_optimum(
@@ -68,7 +58,7 @@ def test_det_repr():
         assert len(simh.elite_set) == 2
         sols = {tuple(elite.schedule[0]) for elite in simh.elite_set}
         assert sols == {(0, 1), (1, 0)}
-        assert _get_logged_objectives(simh.logger.events) == objs
+        assert get_logged_objectives(simh.logger.events) == objs
 
 
 def test_num_sims():

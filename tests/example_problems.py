@@ -78,6 +78,22 @@ def one_random_machine(dur_task1: int = 1, dur_task2: int = 2) -> RandomModel:
     return rand_model
 
 
+def one_random_machine_one_job(dur_task: int = 1) -> RandomModel:
+    """
+    Returns a single random machine scheduling model with one job.
+    """
+
+    rand_model = RandomModel()
+    job = rand_model.add_job()
+    machine = rand_model.add_machine()
+    task = rand_model.add_task(job=job)
+
+    rv_dur_task = CustomRV([dur_task, dur_task + 1], [0.5, 0.5])
+    rand_model.add_mode(task, machine, rv_dur_task)
+
+    return rand_model
+
+
 def one_random_machine_for_saa() -> RandomModel:
     """
     Returns a single random machine scheduling model with setup time.
