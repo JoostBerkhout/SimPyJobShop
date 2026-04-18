@@ -94,6 +94,7 @@ class SimNearOptimum(Simheuristic):
         time_det_opt = self._get_time_det_opt(run_config.time_limit)
         exclude_solutions: list[Solution] = []
         remaining_time = time_det_opt - self._time_spent_in_run
+        random_model.set_data(self.config.det_repr)
         while remaining_time > 0:
             result = self._deterministic_optimization(
                 model=random_model,

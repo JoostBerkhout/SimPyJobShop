@@ -191,7 +191,9 @@ class DiscreteRV:
         Returns
         -------
         int
-            The smallest integer k such that P(X <= k) >= p.
+            The minimum integer k such that P(X <= k) >= p. There is one
+            exception: ppf(0) returns a - 1, where a is the left endpoint of
+            the support.
         """
         return int(self.distribution.ppf(p))
 
