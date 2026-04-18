@@ -21,19 +21,23 @@ class SimNearOptimumConfig(BaseConfig):
     Parameters
     ----------
     det_repr : float | str
-        Deterministic representation ('mean', 'median', or quantile-float).
+        Deterministic representation ('mean' or quantile float).
+        Default ``"mean"``.
     num_sims : int
         Number of simulations per elite solution.
+        Default ``25``.
     max_size_elite_set : int | None
-        Maximum number of elite solutions to maintain. If None, no limit.
+        Maximum number of elite solutions to maintain.
+        ``None`` means no limit. Default ``None``.
     frac_budget_final_elites_sim : float
         Fraction of time budget for final elite simulations.
+        Default ``0.0``.
     """
 
-    det_repr: float | str
-    num_sims: int
-    max_size_elite_set: int | None
-    frac_budget_final_elites_sim: float
+    det_repr: float | str = "mean"
+    num_sims: int = 25
+    max_size_elite_set: int | None = None
+    frac_budget_final_elites_sim: float = 0.0
 
 
 class SimNearOptimum(Simheuristic):
