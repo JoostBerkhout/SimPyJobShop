@@ -29,6 +29,9 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/main.618322db.min.css">
       
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
       
 
 
@@ -57,7 +60,14 @@
   </head>
   
   
-    <body dir="ltr">
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -109,11 +119,89 @@
       </div>
     </div>
     
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
     
       <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
     
     
     
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/JoostBerkhout/SimPyJobShop" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    JoostBerkhout/SimPyJobShop
+  </div>
+</a>
+      </div>
     
   </nav>
   
@@ -148,6 +236,18 @@
     </a>
     SimPyJobShop
   </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/JoostBerkhout/SimPyJobShop" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    JoostBerkhout/SimPyJobShop
+  </div>
+</a>
+    </div>
   
   <ul class="md-nav__list" data-md-scrollfix>
     
@@ -184,6 +284,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation instructions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
     
@@ -193,10 +320,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
             
   
   
@@ -214,8 +341,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -303,10 +430,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
         
           
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
             
   
   
@@ -324,8 +451,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -415,10 +542,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
             
   
   
@@ -436,8 +563,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -520,10 +647,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" checked>
         
           
-          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
             
   
   
@@ -541,8 +668,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -726,17 +853,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults--attributes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Attributes
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#simpyjobshop.SimResults.SimResults.max" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -744,23 +860,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="max">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.max--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -773,23 +872,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="mean">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.mean--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -800,23 +882,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="min">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.min--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -829,23 +894,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="num_infeasible">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.num_infeasible--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -856,23 +904,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="num_non_optimal">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.num_non_optimal--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -885,23 +916,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="num_optimal">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.num_optimal--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -912,23 +926,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="num_results">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.num_results--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -941,23 +938,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="std">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.std--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -968,23 +948,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="variance">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.variance--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1008,23 +971,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="__len__">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.__len__--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -1035,23 +981,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="__repr__">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.__repr__--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1064,23 +993,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="add_result">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.add_result--parameters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -1091,23 +1003,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="add_results">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.add_results--parameters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1120,45 +1015,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="plot_histogram">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.plot_histogram--parameters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.plot_histogram--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.plot_histogram--raises" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Raises
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -1170,34 +1026,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="quantile">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.quantile--parameters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.quantile--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -1208,23 +1036,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="summary">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.summary--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1368,6 +1179,33 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -1418,17 +1256,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults--attributes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Attributes
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#simpyjobshop.SimResults.SimResults.max" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1436,23 +1263,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="max">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.max--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1465,23 +1275,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="mean">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.mean--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -1492,23 +1285,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="min">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.min--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1521,23 +1297,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="num_infeasible">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.num_infeasible--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -1548,23 +1307,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="num_non_optimal">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.num_non_optimal--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1577,23 +1319,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="num_optimal">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.num_optimal--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -1604,23 +1329,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="num_results">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.num_results--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1633,23 +1341,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="std">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.std--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -1660,23 +1351,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="variance">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.variance--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1700,23 +1374,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="__len__">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.__len__--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -1727,23 +1384,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="__repr__">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.__repr__--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1756,23 +1396,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="add_result">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.add_result--parameters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -1783,23 +1406,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="add_results">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.add_results--parameters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1812,45 +1418,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="plot_histogram">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.plot_histogram--parameters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.plot_histogram--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.plot_histogram--raises" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Raises
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -1862,34 +1429,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="quantile">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.quantile--parameters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.quantile--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
         
           <li class="md-nav__item">
@@ -1900,23 +1439,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="summary">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#simpyjobshop.SimResults.SimResults.summary--returns" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Returns
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -1940,6 +1462,9 @@
                 
                   
 
+
+  
+  
 
 
 <h1 id="simresults">SimResults</h1>
@@ -1991,9 +1516,19 @@
 statistical analysis (mean, variance) and visualization (histograms).
 Only optimal results are considered for statistical calculations;
 infeasible and non-optimal results are automatically filtered out.</p>
-<h4 id="simpyjobshop.SimResults.SimResults--attributes">Attributes</h4>
-<p>results : List[Result]
-    All Result objects from simulation runs.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="simpyjobshop.SimResults.SimResults.results">results</span></code></b>
+              (<code><span title="typing.List">List</span>[<span title="pyjobshop.Result.Result">Result</span>]</code>)
+          –
+          <div class="doc-md-description">
+            <p>All Result objects from simulation runs.</p>
+          </div>
+        </li>
+    </ul>
 
 
 
@@ -2777,9 +2312,18 @@ infeasible and non-optimal results are automatically filtered out.</p>
     <div class="doc doc-contents ">
 
         <p>Returns the maximum optimal objective value.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.max--returns">Returns</h5>
-<p>float
-    Maximum objective value, or np.nan if no optimal results.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="float">float</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Maximum objective value, or np.nan if no optimal results.</p>
+          </div>
+        </li>
+    </ul>
 
     </div>
 
@@ -2804,9 +2348,18 @@ infeasible and non-optimal results are automatically filtered out.</p>
         <p>Computes the mean of optimal objective values.</p>
 <p>Only optimal results are included in the calculation. Returns
 NaN if no optimal results exist.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.mean--returns">Returns</h5>
-<p>float
-    Mean objective value, or np.nan if no optimal results.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="float">float</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Mean objective value, or np.nan if no optimal results.</p>
+          </div>
+        </li>
+    </ul>
 
     </div>
 
@@ -2829,9 +2382,18 @@ NaN if no optimal results exist.</p>
     <div class="doc doc-contents ">
 
         <p>Returns the minimum optimal objective value.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.min--returns">Returns</h5>
-<p>float
-    Minimum objective value, or np.nan if no optimal results.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="float">float</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Minimum objective value, or np.nan if no optimal results.</p>
+          </div>
+        </li>
+    </ul>
 
     </div>
 
@@ -2854,9 +2416,18 @@ NaN if no optimal results exist.</p>
     <div class="doc doc-contents ">
 
         <p>Returns the number of infeasible results.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.num_infeasible--returns">Returns</h5>
-<p>int
-    Number of results with "Infeasible" status.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="int">int</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Number of results with "Infeasible" status.</p>
+          </div>
+        </li>
+    </ul>
 
     </div>
 
@@ -2879,9 +2450,18 @@ NaN if no optimal results exist.</p>
     <div class="doc doc-contents ">
 
         <p>Returns the number of non-optimal results (excluding infeasible).</p>
-<h5 id="simpyjobshop.SimResults.SimResults.num_non_optimal--returns">Returns</h5>
-<p>int
-    Number of results that are neither optimal nor infeasible.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="int">int</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Number of results that are neither optimal nor infeasible.</p>
+          </div>
+        </li>
+    </ul>
 
     </div>
 
@@ -2904,9 +2484,18 @@ NaN if no optimal results exist.</p>
     <div class="doc doc-contents ">
 
         <p>Returns the number of optimal results.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.num_optimal--returns">Returns</h5>
-<p>int
-    Number of results with "Optimal" status.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="int">int</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Number of results with "Optimal" status.</p>
+          </div>
+        </li>
+    </ul>
 
     </div>
 
@@ -2929,9 +2518,18 @@ NaN if no optimal results exist.</p>
     <div class="doc doc-contents ">
 
         <p>Returns the total number of results (including non-optimal).</p>
-<h5 id="simpyjobshop.SimResults.SimResults.num_results--returns">Returns</h5>
-<p>int
-    Total number of Result objects stored.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="int">int</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Total number of Result objects stored.</p>
+          </div>
+        </li>
+    </ul>
 
     </div>
 
@@ -2956,10 +2554,19 @@ NaN if no optimal results exist.</p>
         <p>Computes the standard deviation of optimal objective values.</p>
 <p>Only optimal results are included in the calculation. Returns
 NaN if no optimal results exist.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.std--returns">Returns</h5>
-<p>float
-    Standard deviation of objective values, or np.nan if no
-    optimal results.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="float">float</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Standard deviation of objective values, or np.nan if no
+optimal results.</p>
+          </div>
+        </li>
+    </ul>
 
     </div>
 
@@ -2984,9 +2591,18 @@ NaN if no optimal results exist.</p>
         <p>Computes the variance of optimal objective values.</p>
 <p>Only optimal results are included in the calculation. Returns
 NaN if no optimal results exist.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.variance--returns">Returns</h5>
-<p>float
-    Variance of objective values, or np.nan if no optimal results.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="float">float</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Variance of objective values, or np.nan if no optimal results.</p>
+          </div>
+        </li>
+    </ul>
 
     </div>
 
@@ -3038,9 +2654,18 @@ NaN if no optimal results exist.</p>
     <div class="doc doc-contents ">
 
         <p>Returns the total number of results.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.__len__--returns">Returns</h5>
-<p>int
-    Total number of Result objects stored.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="int">int</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Total number of Result objects stored.</p>
+          </div>
+        </li>
+    </ul>
 
 
             <details class="mkdocstrings-source">
@@ -3082,9 +2707,18 @@ NaN if no optimal results exist.</p>
     <div class="doc doc-contents ">
 
         <p>Returns a string representation of the SimResults object.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.__repr__--returns">Returns</h5>
-<p>str
-    Brief summary of stored results.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="str">str</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Brief summary of stored results.</p>
+          </div>
+        </li>
+    </ul>
 
 
             <details class="mkdocstrings-source">
@@ -3136,9 +2770,19 @@ NaN if no optimal results exist.</p>
     <div class="doc doc-contents ">
 
         <p>Adds a single Result object to the collection.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.add_result--parameters">Parameters</h5>
-<p>result : Result
-    A Result object from a solver run.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>result</code></b>
+              (<code><span title="pyjobshop.Result.Result">Result</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>A Result object from a solver run.</p>
+          </div>
+        </li>
+    </ul>
 
 
             <details class="mkdocstrings-source">
@@ -3180,9 +2824,19 @@ NaN if no optimal results exist.</p>
     <div class="doc doc-contents ">
 
         <p>Adds multiple Result objects to the collection.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.add_results--parameters">Parameters</h5>
-<p>results : List[Result]
-    A list of Result objects from solver runs.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>results</code></b>
+              (<code><span title="typing.List">List</span>[<span title="pyjobshop.Result.Result">Result</span>]</code>)
+          –
+          <div class="doc-md-description">
+            <p>A list of Result objects from solver runs.</p>
+          </div>
+        </li>
+    </ul>
 
 
             <details class="mkdocstrings-source">
@@ -3226,27 +2880,102 @@ NaN if no optimal results exist.</p>
         <p>Plots a histogram of optimal objective values.</p>
 <p>Only optimal results are included in the histogram. Optionally
 displays mean and 95% confidence interval as vertical lines.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.plot_histogram--parameters">Parameters</h5>
-<p>bins : int or str, optional
-    Number of bins or binning strategy. Default is "auto".
-title : str, optional
-    Plot title. Default shows it's for optimal objectives.
-xlabel : str, optional
-    X-axis label. Default is "Objective Value".
-ylabel : str, optional
-    Y-axis label. Default is "Frequency".
-figsize : tuple[float, float], optional
-    Figure size as (width, height). Default is (10, 6).
-show_stats : bool, optional
-    Whether to show mean and 95% CI lines. Default is True.
-**kwargs
-    Additional arguments passed to plt.hist().</p>
-<h5 id="simpyjobshop.SimResults.SimResults.plot_histogram--returns">Returns</h5>
-<p>tuple
-    (fig, ax) matplotlib figure and axes objects.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.plot_histogram--raises">Raises</h5>
-<p>ValueError
-    If no optimal results are available for plotting.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>bins</code></b>
+              (<code><span title="int">int</span> or <span title="str">str</span></code>, default:
+                  <code>&#39;auto&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Number of bins or binning strategy. Default is "auto".</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>title</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;Distribution of Optimal Objective Values&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Plot title. Default shows it's for optimal objectives.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>xlabel</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;Objective Value&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>X-axis label. Default is "Objective Value".</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>ylabel</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;Frequency&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Y-axis label. Default is "Frequency".</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>figsize</code></b>
+              (<code><span title="tuple">tuple</span>[<span title="float">float</span>, <span title="float">float</span>]</code>, default:
+                  <code>(10, 6)</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Figure size as (width, height). Default is (10, 6).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>show_stats</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>True</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to show mean and 95% CI lines. Default is True.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>**kwargs</code></b>
+          –
+          <div class="doc-md-description">
+            <p>Additional arguments passed to plt.hist().</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="tuple">tuple</span></code>
+          –
+          <div class="doc-md-description">
+            <p>(fig, ax) matplotlib figure and axes objects.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If no optimal results are available for plotting.</p>
+          </div>
+        </li>
+    </ul>
 
 
             <details class="mkdocstrings-source">
@@ -3456,12 +3185,31 @@ show_stats : bool, optional
     <div class="doc doc-contents ">
 
         <p>Computes the q-th quantile of optimal objective values.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.quantile--parameters">Parameters</h5>
-<p>q : float
-    Quantile to compute, must be between 0 and 1.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.quantile--returns">Returns</h5>
-<p>float
-    The q-th quantile, or np.nan if no optimal results.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>q</code></b>
+              (<code><span title="float">float</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Quantile to compute, must be between 0 and 1.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="float">float</span></code>
+          –
+          <div class="doc-md-description">
+            <p>The q-th quantile, or np.nan if no optimal results.</p>
+          </div>
+        </li>
+    </ul>
 
 
             <details class="mkdocstrings-source">
@@ -3519,9 +3267,18 @@ show_stats : bool, optional
     <div class="doc doc-contents ">
 
         <p>Returns a summary string of the simulation results.</p>
-<h5 id="simpyjobshop.SimResults.SimResults.summary--returns">Returns</h5>
-<p>str
-    Multi-line summary with statistics and result counts.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="str">str</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Multi-line summary with statistics and result counts.</p>
+          </div>
+        </li>
+    </ul>
 
 
             <details class="mkdocstrings-source">
@@ -3655,6 +3412,30 @@ show_stats : bool, optional
     Made with
     <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
       Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="mailto:joost.berkhout@vu.nl" target="_blank" rel="noopener" title="" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M536.4-26.3c9.8-3.5 20.6-1 28 6.3s9.8 18.2 6.3 28l-178 496.9c-5 13.9-18.1 23.1-32.8 23.1-14.2 0-27-8.6-32.3-21.7l-64.2-158c-4.5-11-2.5-23.6 5.2-32.6l94.5-112.4c5.1-6.1 4.7-15-.9-20.6s-14.6-6-20.6-.9l-112.4 94.3c-9.1 7.6-21.6 9.6-32.6 5.2L38.1 216.8c-13.1-5.3-21.7-18.1-21.7-32.3 0-14.7 9.2-27.8 23.1-32.8z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/JoostBerkhout/SimPyJobShop" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
     </a>
   
 </div>
