@@ -5,8 +5,14 @@ workflows.
 
 Use this section if you are new to SimPyJobShop.
 
+## Before you start
+
+Install the package first:
+
+```bash
+pip install simpyjobshop
+```
+
 ## Notebook tutorials
 
 - `Simple Example Notebook`: end-to-end model setup and simulation.
-- `Deterministic Models Notebook`: deterministic representations for
-  random durations.
