@@ -1,0 +1,3 @@
+# RandomModel
+
+::: simpyjobshop.RandomModel

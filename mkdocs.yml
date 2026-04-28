@@ -1,4 +1,35 @@
-site_name: SimPyJobShop Documentation
+site_name: SimPyJobShop
 
 theme:
   name: "material"
+
+plugins:
+  - mkdocs-jupyter:
+      include:
+        - "*.ipynb"
+      ignore:
+        - "*.md"
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [.] 
+
+nav:
+  - Home: index.md
+  - Tutorials:
+    - Overview: tutorials/index.md
+    - Simple Example Notebook: tutorials/simple_example.ipynb
+    - Deterministic Models Notebook: tutorials/deterministic_models.ipynb
+  - How-To Guides: how-to/index.md
+  - Reference:
+    - Overview: reference/index.md
+    - Package Exports: reference/package.md
+    - Core API:
+      - RandomModel: reference/randommodel.md
+      - SAAModel: reference/saamodel.md
+      - Simulator: reference/simulator.md
+      - SimResults: reference/simresults.md
+      - solve: reference/solve.md
+    - Random Variables: reference/discreterv.md
+    - Simheuristics: reference/simheuristics.md
+  - Explanation: explanation/index.md

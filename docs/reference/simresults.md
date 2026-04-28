@@ -1,0 +1,3 @@
+# SimResults
+
+::: simpyjobshop.SimResults

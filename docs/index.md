@@ -1,17 +1,19 @@
-# Welcome to MkDocs
+# SimPyJobShop Documentation
 
-For full documentation visit [mkdocs.org](https://www.mkdocs.org).
+Welcome to the SimPyJobShop documentation.
 
-## Commands
+This documentation follows the Diataxis framework and is split into four
+complementary sections:
 
-* `mkdocs new [dir-name]` - Create a new project.
-* `mkdocs serve` - Start the live-reloading docs server.
-* `mkdocs build` - Build the documentation site.
-* `mkdocs -h` - Print help message and exit.
+- **Tutorials**: learning-oriented, step-by-step lessons.
+- **How-To Guides**: task-oriented instructions for specific goals.
+- **Reference**: factual, API-style information.
+- **Explanation**: concept-oriented background and design rationale.
 
-## Project layout
+## Start here
 
-    mkdocs.yml    # The configuration file.
-    docs/
-        index.md  # The documentation homepage.
-        ...       # Other markdown pages, images and other files.
+- New to the project? Go to `Tutorials`.
+- Trying to accomplish a concrete task? Use `How-To Guides`.
+- Looking for exact behavior or parameters? Check `Reference`.
+- Want to understand why things are designed this way? Read
+  `Explanation`.
