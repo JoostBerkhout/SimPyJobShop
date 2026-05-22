@@ -28,7 +28,7 @@ class RunConfig(BaseConfig):
     """
     Configuration for a simheuristic run.
 
-    Parameters
+    Attributes
     ----------
     time_limit : int | float, optional
         Total time budget in seconds for the simheuristic run.

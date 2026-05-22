@@ -20,7 +20,7 @@ class SAAConfig(BaseConfig):
     """
     Configuration for SAA algorithm.
 
-    Parameters
+    Attributes
     ----------
     num_scenarios : int
         Number of scenarios to sample for the SAA model. Also used

@@ -17,7 +17,7 @@ class StandardSimheuristicConfig(BaseConfig):
 
     TODO: Test StandardSimheuristic class.
 
-    Parameters
+    Attributes
     ----------
     det_repr : float | str
         Deterministic representation ('mean' or quantile float).

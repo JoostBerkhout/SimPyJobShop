@@ -18,7 +18,7 @@ class SimNearOptimumConfig(BaseConfig):
     """
     Configuration for SimNearOptimum simheuristic.
 
-    Parameters
+    Attributes
     ----------
     det_repr : float | str
         Deterministic representation ('mean' or quantile float).

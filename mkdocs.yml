@@ -1,26 +1,70 @@
 site_name: SimPyJobShop
+repo_url: https://github.com/JoostBerkhout/SimPyJobShop
+repo_name: SimPyJobShop
+edit_uri: edit/main/docs/
+
+extra:
+  social:
+    - icon: fontawesome/solid/paper-plane
+      link: mailto:joost.berkhout@vu.nl
+    - icon: fontawesome/brands/github
+      link: https://github.com/JoostBerkhout/SimPyJobShop
 
 theme:
   name: "material"
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
 
 plugins:
+  - search
   - mkdocs-jupyter:
       include:
         - "*.ipynb"
       ignore:
         - "*.md"
+      execute: true
+      cache: true
+      cache_dir: ".cache/mkdocs-jupyter"
+      no_prompt: true
   - mkdocstrings:
       handlers:
         python:
-          paths: [.] 
+          paths: [.]
+          options:
+            docstring_style: numpy
+            docstring_section_style: list
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.highlight:
+      pygments_style: default
+  - pymdownx.superfences
 
 nav:
   - Home: index.md
+  - Installation instructions: installation.md
   - Tutorials:
     - Overview: tutorials/index.md
     - Simple Example Notebook: tutorials/simple_example.ipynb
-    - Deterministic Models Notebook: tutorials/deterministic_models.ipynb
-  - How-To Guides: how-to/index.md
+  - How-To Guides:
+    - Overview: how-to/index.md
+    - Deterministic Models Notebook: how-to/deterministic_models.ipynb
   - Reference:
     - Overview: reference/index.md
     - Package Exports: reference/package.md
@@ -33,3 +77,4 @@ nav:
     - Random Variables: reference/discreterv.md
     - Simheuristics: reference/simheuristics.md
   - Explanation: explanation/index.md
+  - Contributing: contributing.md
