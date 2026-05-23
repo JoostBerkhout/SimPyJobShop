@@ -15,8 +15,6 @@ class StandardSimheuristicConfig(BaseConfig):
     """
     Configuration for StandardSimheuristic simheuristic.
 
-    TODO: Test StandardSimheuristic class.
-
     Attributes
     ----------
     det_repr : float | str

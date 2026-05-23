@@ -3,6 +3,10 @@ from simpyjobshop.simheuristics.config import (
     BaseConfig,
     RunConfig,
 )
+from simpyjobshop.simheuristics.DynamicSimheuristic import (
+    DynamicSimheuristic,
+    DynamicSimheuristicConfig,
+)
 from simpyjobshop.simheuristics.EliteSet import EliteSet
 from simpyjobshop.simheuristics.EliteSolution import EliteSolution
 from simpyjobshop.simheuristics.Logger import Logger
@@ -22,6 +26,8 @@ __all__ = [
     "BaseConfig",
     "DEFAULT_RUN_CONFIG",
     "RunConfig",
+    "DynamicSimheuristic",
+    "DynamicSimheuristicConfig",
     "EliteSolution",
     "EliteSet",
     "Logger",
