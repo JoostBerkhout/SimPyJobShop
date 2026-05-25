@@ -3,6 +3,10 @@ from simpyjobshop.simheuristics.config import (
     BaseConfig,
     RunConfig,
 )
+from simpyjobshop.simheuristics.DeterministicOptimization import (
+    DeterministicOptimization,
+    DeterministicOptimizationConfig,
+)
 from simpyjobshop.simheuristics.DynamicSimheuristic import (
     DynamicSimheuristic,
     DynamicSimheuristicConfig,
@@ -26,6 +30,8 @@ __all__ = [
     "BaseConfig",
     "DEFAULT_RUN_CONFIG",
     "RunConfig",
+    "DeterministicOptimization",
+    "DeterministicOptimizationConfig",
     "DynamicSimheuristic",
     "DynamicSimheuristicConfig",
     "EliteSolution",
