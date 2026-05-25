@@ -16,6 +16,10 @@ from simpyjobshop.simheuristics.EliteSolution import EliteSolution
 from simpyjobshop.simheuristics.Logger import Logger
 from simpyjobshop.simheuristics.SAA import SAA, SAAConfig
 from simpyjobshop.simheuristics.Simheuristic import Simheuristic
+from simpyjobshop.simheuristics.SimLastHeuristic import (
+    SimLastHeuristic,
+    SimLastHeuristicConfig,
+)
 from simpyjobshop.simheuristics.SimNearOptimum import (
     SimNearOptimum,
     SimNearOptimumConfig,
@@ -34,6 +38,8 @@ __all__ = [
     "DeterministicOptimizationConfig",
     "DynamicSimheuristic",
     "DynamicSimheuristicConfig",
+    "SimLastHeuristic",
+    "SimLastHeuristicConfig",
     "EliteSolution",
     "EliteSet",
     "Logger",
