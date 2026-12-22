@@ -411,3 +411,12 @@ TSWLatexianTemp*
 
 # GNU plot sutff
 *.pgf-plot.*
+
+# Some test scripts
+/simpyjobshop/test_scripts/*
+
+# Experiments on Snellius
+/experiments/*
+
+# Personal Claude Code settings
+.claude/settings.local.json
