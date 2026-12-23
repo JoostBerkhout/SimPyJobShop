@@ -48,6 +48,7 @@ class StandardSimheuristic(Simheuristic):
 
     def __init__(self, config: StandardSimheuristicConfig):
         super().__init__(config)
+        self.config: StandardSimheuristicConfig = config
 
     def run(
         self,
@@ -106,7 +107,7 @@ class StandardSimheuristic(Simheuristic):
 
     @staticmethod
     def _create_callback_fun(
-        random_model: RandomModel, simheuristic: Simheuristic
+        random_model: RandomModel, simheuristic: "StandardSimheuristic"
     ):
         """Create callback invoked when a new solution is found.
 
@@ -114,7 +115,7 @@ class StandardSimheuristic(Simheuristic):
         ----------
         random_model : RandomModel
             Model providing stochastic evaluation.
-        simheuristic : Simheuristic
+        simheuristic : StandardSimheuristic
             Instance managing logging and elite set.
 
         Returns

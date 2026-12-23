@@ -1,11 +1,17 @@
 from collections import defaultdict
 from itertools import pairwise
+from typing import TYPE_CHECKING
 
-from ortools.sat.python.cp_model import CpSolver, CpSolverSolutionCallback
+from ortools.sat.python.cp_model import CpSolver
 
 from pyjobshop.Result import Result
 from pyjobshop.Solution import Solution
 from pyjobshop.solvers.ortools import CPModel
+
+if TYPE_CHECKING:
+    from simpyjobshop.simheuristics.SolutionCallback import (
+        SolutionCallback,
+    )
 
 
 class SimCPModel(CPModel):
@@ -222,7 +228,7 @@ class SimCPModel(CPModel):
         num_workers: int | None = None,
         initial_solution: Solution | None = None,
         exclude_solutions: list[Solution] | None = None,
-        callback: CpSolverSolutionCallback | None = None,
+        callback: "SolutionCallback | None" = None,
         **kwargs,
     ) -> Result:
         """

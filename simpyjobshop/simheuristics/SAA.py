@@ -47,6 +47,7 @@ class SAA(Simheuristic):
 
     def __init__(self, config: SAAConfig):
         super().__init__(config)
+        self.config: SAAConfig = config
 
     def run(
         self,
@@ -153,16 +154,14 @@ class SAA(Simheuristic):
         return result
 
     @staticmethod
-    def _create_callback_fun(
-        random_model: RandomModel, simheuristic: Simheuristic
-    ):
+    def _create_callback_fun(random_model: RandomModel, simheuristic: "SAA"):
         """Create callback invoked when a new solution is found.
 
         Parameters
         ----------
         random_model : RandomModel
             Model providing stochastic evaluation.
-        simheuristic : Simheuristic
+        simheuristic : SAA
             Instance managing logging and elite set.
 
         Returns

@@ -15,6 +15,10 @@ from simpyjobshop.simheuristics.Simheuristic import Simheuristic
 from simpyjobshop.simheuristics.SolutionCallback import SolutionCallback
 
 
+def _default_det_reprs() -> list[str | float]:
+    return ["mean"]
+
+
 class DynamicSimheuristicConfig(BaseConfig):
     """
     Configuration for DynamicSimheuristic simheuristic.
@@ -54,7 +58,7 @@ class DynamicSimheuristicConfig(BaseConfig):
     score_finding_new_best: int = 2
     init_score: int = 1
     max_time_per_cp_solve: int | float = 1.0
-    det_reprs: list[str | float] = Field(default_factory=lambda: ["mean"])
+    det_reprs: list[str | float] = Field(default_factory=_default_det_reprs)
     frac_budget_final_elites_sim: float = 0.0
 
 

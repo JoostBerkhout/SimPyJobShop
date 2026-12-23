@@ -1,10 +1,16 @@
 import textwrap
 from importlib.metadata import version
+from typing import TYPE_CHECKING
 
 from pyjobshop.ProblemData import ProblemData
 from pyjobshop.Result import Result
 from pyjobshop.Solution import Solution
 from simpyjobshop.solvers.ortools.SimCPModel import SimCPModel
+
+if TYPE_CHECKING:
+    from simpyjobshop.simheuristics.SolutionCallback import (
+        SolutionCallback,
+    )
 
 
 def solve(
@@ -15,7 +21,7 @@ def solve(
     num_workers: int | None = None,
     initial_solution: Solution | None = None,
     exclude_solutions: list[Solution] | None = None,
-    callback: object | None = None,
+    callback: "SolutionCallback | None" = None,
     **kwargs,
 ) -> Result:
     """

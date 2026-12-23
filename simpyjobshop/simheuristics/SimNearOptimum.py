@@ -51,6 +51,7 @@ class SimNearOptimum(Simheuristic):
 
     def __init__(self, config: SimNearOptimumConfig):
         super().__init__(config)
+        self.config: SimNearOptimumConfig = config
 
     def run(
         self,
