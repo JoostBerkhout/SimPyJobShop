@@ -141,7 +141,7 @@ class Simheuristic(ABC):
             callback=callback,
         )
         self.logger.log_event(
-            f"Solver finished with status {result.status}"
+            f"Solver finished with status {result.status.value}"
             f" and objective {result.objective}."
         )
         return result
