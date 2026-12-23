@@ -42,7 +42,10 @@ uv run pytest                                                        # full suit
   export UV_LINK_MODE=copy
   export UV_PYTHON=3.12
   ```
-- GitHub access in a sandbox needs a token from the host: `sbx secret set github --sandbox "$SANDBOX_NAME" -t "$(gh auth token)"`. A `401 Bad credentials` from `gh` means it is missing or expired.
+- Files checked out on the Windows host have CRLF line endings, while the repository stores LF. Before committing from a Linux sandbox, convert every changed file to LF (`sed -i 's/\r$//' <file>`), otherwise the diff shows every line as changed.
+- Git on the OneDrive folder sometimes fails with `nonexistent object`, `bad tree object`, `Error building trees` or `did not send all necessary objects`. The objects are written but not readable yet. Retry the command. If a commit failed only at the ref update, check the object with `git cat-file -p <sha>`, compare its tree with the index, and set the branch with `git update-ref refs/heads/<branch> <sha> <old-sha>`. Run `git fsck --no-dangling` afterwards.
+- The installed git pre-commit hook comes from Windows and cannot run in a sandbox. Run the hooks with `uv run pre-commit run --files ...` before committing, then commit with `--no-verify`.
+- GitHub access in a sandbox needs a token from the host: `sbx secret set github --sandbox "$SANDBOX_NAME" -t "$(gh auth token)"`. A `401 Bad credentials` from `gh` that persists means it is missing or expired. Single requests sometimes fail with a 401 while others succeed: retry first, and use `gh api` (REST) if GraphQL calls such as `gh issue list` keep failing.
 
 ## Releases
 
