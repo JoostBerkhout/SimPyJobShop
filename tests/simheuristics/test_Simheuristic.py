@@ -4,6 +4,7 @@ import types
 
 import pytest
 
+from pyjobshop import SolveStatus
 from simpyjobshop.simheuristics.config import (
     DEFAULT_RUN_CONFIG,
     BaseConfig,
@@ -113,14 +114,16 @@ def test_deterministic_optimization_logs_and_returns():
             exclude_solutions,
             callback,
         ):
-            return types.SimpleNamespace(status="OK", objective=123.0)
+            return types.SimpleNamespace(
+                status=SolveStatus.OPTIMAL, objective=123.0
+            )
 
     dummy = DummySimheuristic(BaseConfig())
 
     res = dummy._deterministic_optimization(RM(), time_limit=0.01)
-    assert res.status == "OK"
+    assert res.status == SolveStatus.OPTIMAL
     assert res.objective == 123.0
 
     events = [m for _, m in dummy.logger.events]
     assert any("Start solving model" in m for m in events)
-    assert any("Solver finished with status" in m for m in events)
+    assert any("Solver finished with status Optimal" in m for m in events)
