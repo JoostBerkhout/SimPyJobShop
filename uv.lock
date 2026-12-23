@@ -3431,7 +3431,7 @@ experiments = [
 [package.metadata]
 requires-dist = [
     { name = "pydantic", specifier = ">=2.12.4" },
-    { name = "pyjobshop", specifier = ">=0.0.7" },
+    { name = "pyjobshop", specifier = ">=0.0.7,<0.0.8" },
     { name = "scipy", specifier = ">=1.15.3" },
 ]
 
