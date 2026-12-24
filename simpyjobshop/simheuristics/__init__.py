@@ -28,7 +28,6 @@ from simpyjobshop.simheuristics.StandardSimheuristic import (
     StandardSimheuristic,
     StandardSimheuristicConfig,
 )
-from simpyjobshop.solvers.ortools.SolutionCallback import SolutionCallback
 
 __all__ = [
     "BaseConfig",
@@ -48,7 +47,6 @@ __all__ = [
     "Simheuristic",
     "SimNearOptimum",
     "SimNearOptimumConfig",
-    "SolutionCallback",
     "StandardSimheuristic",
     "StandardSimheuristicConfig",
 ]
