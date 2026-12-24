@@ -1,0 +1,3 @@
+# Store text files with LF line endings and check them out with LF on
+# every platform, so Windows and Linux checkouts give the same diffs.
+* text=auto eol=lf

@@ -36,16 +36,22 @@ uv run pytest                                                        # full suit
 ## Environment
 
 - Python 3.10 to 3.12. Python 3.13+ is not supported yet: `ortools` has no wheels for 3.14, so `uv` must not pick it.
-- The project folder is shared with a Windows host (OneDrive). In a Linux sandbox, never let `uv` use the project's `.venv`: it deletes the Windows environment. Set these before running `uv`:
+- `.gitattributes` makes git store and check out text files with LF line endings on every platform.
+
+### Maintainer setup: Windows host, OneDrive folder, Linux sandbox
+
+These notes only apply when the project folder is on OneDrive on Windows and an agent works on it from a Linux sandbox. Skip them otherwise.
+
+- Never let `uv` use the project's `.venv`: it deletes the Windows environment. Set these before running `uv`:
   ```bash
   export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/simpyjobshop"
   export UV_LINK_MODE=copy
   export UV_PYTHON=3.12
   ```
-- Files checked out on the Windows host have CRLF line endings, while the repository stores LF. Before committing from a Linux sandbox, convert every changed file to LF (`sed -i 's/\r$//' <file>`), otherwise the diff shows every line as changed.
+- Files last written on Windows may still have CRLF line endings. Git normalizes them on commit; if a diff shows every line as changed, run `git add --renormalize <file>`.
 - Git on the OneDrive folder sometimes fails with `nonexistent object`, `bad tree object`, `Error building trees` or `did not send all necessary objects`. The objects are written but not readable yet. Retry the command. If a commit failed only at the ref update, check the object with `git cat-file -p <sha>`, compare its tree with the index, and set the branch with `git update-ref refs/heads/<branch> <sha> <old-sha>`. Run `git fsck --no-dangling` afterwards.
 - The installed git pre-commit hook comes from Windows and cannot run in a sandbox. Run the hooks with `uv run pre-commit run --files ...` before committing, then commit with `--no-verify`.
-- GitHub access in a sandbox needs a token from the host: `sbx secret set github --sandbox "$SANDBOX_NAME" -t "$(gh auth token)"`. A `401 Bad credentials` from `gh` that persists means it is missing or expired. Single requests sometimes fail with a 401 while others succeed: retry first, and use `gh api` (REST) if GraphQL calls such as `gh issue list` keep failing.
+- GitHub access in a sandbox needs a token from the host: `sbx secret set github --sandbox "$SANDBOX_NAME" -t "$(gh auth token)" -f`. A `401 Bad credentials` from `gh` that persists means it is missing or expired. Single requests sometimes fail with a 401 while others succeed: retry first, and use `gh api` (REST) if GraphQL calls such as `gh issue list` keep failing.
 
 ## Releases
 
