@@ -37,8 +37,8 @@ dependencies = [
 
 
 [project.urls]
-Homepage = "TBD"
-Documentation = "TBD"
+Homepage = "https://github.com/JoostBerkhout/SimPyJobShop"
+Documentation = "https://joostberkhout.github.io/SimPyJobShop/"
 Repository = "https://github.com/JoostBerkhout/SimPyJobShop"
 Issues = "https://github.com/JoostBerkhout/SimPyJobShop/issues"
 
