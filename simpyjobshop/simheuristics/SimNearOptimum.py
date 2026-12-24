@@ -49,6 +49,8 @@ class SimNearOptimum(Simheuristic):
         Algorithm settings.
     """
 
+    config: SimNearOptimumConfig
+
     def __init__(self, config: SimNearOptimumConfig):
         super().__init__(config)
 

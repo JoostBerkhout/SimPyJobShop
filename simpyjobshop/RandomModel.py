@@ -27,6 +27,7 @@ from simpyjobshop.DiscreteRV import Bernoulli, DiscreteRV
 from simpyjobshop.RandomParams import RandomParams
 from simpyjobshop.solve import solve
 from simpyjobshop.solvers.ortools import SimCPModel
+from simpyjobshop.solvers.ortools.SolutionCallback import SolutionCallback
 
 T = TypeVar("T")  # Represents a PyJobShop object type
 S = TypeVar("S")  # Generic type: input type must match output type
@@ -523,7 +524,7 @@ class RandomModel(Model):
         num_workers: int | None = None,
         initial_solution: Solution | None = None,
         exclude_solutions: list[Solution] | None = None,
-        callback: object | None = None,
+        callback: SolutionCallback | None = None,
         **kwargs,
     ) -> Result:
         """

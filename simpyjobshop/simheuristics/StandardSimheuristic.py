@@ -8,7 +8,7 @@ from simpyjobshop.simheuristics.config import (
 )
 from simpyjobshop.simheuristics.EliteSolution import EliteSolution
 from simpyjobshop.simheuristics.Simheuristic import Simheuristic
-from simpyjobshop.simheuristics.SolutionCallback import SolutionCallback
+from simpyjobshop.solvers.ortools.SolutionCallback import SolutionCallback
 
 
 class StandardSimheuristicConfig(BaseConfig):
@@ -45,6 +45,8 @@ class StandardSimheuristic(Simheuristic):
     config : StandardSimheuristicConfig
         Algorithm settings.
     """
+
+    config: StandardSimheuristicConfig
 
     def __init__(self, config: StandardSimheuristicConfig):
         super().__init__(config)
@@ -106,7 +108,7 @@ class StandardSimheuristic(Simheuristic):
 
     @staticmethod
     def _create_callback_fun(
-        random_model: RandomModel, simheuristic: Simheuristic
+        random_model: RandomModel, simheuristic: "StandardSimheuristic"
     ):
         """Create callback invoked when a new solution is found.
 
@@ -114,7 +116,7 @@ class StandardSimheuristic(Simheuristic):
         ----------
         random_model : RandomModel
             Model providing stochastic evaluation.
-        simheuristic : Simheuristic
+        simheuristic : StandardSimheuristic
             Instance managing logging and elite set.
 
         Returns

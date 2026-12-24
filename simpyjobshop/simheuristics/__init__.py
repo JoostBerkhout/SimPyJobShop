@@ -24,7 +24,6 @@ from simpyjobshop.simheuristics.SimNearOptimum import (
     SimNearOptimum,
     SimNearOptimumConfig,
 )
-from simpyjobshop.simheuristics.SolutionCallback import SolutionCallback
 from simpyjobshop.simheuristics.StandardSimheuristic import (
     StandardSimheuristic,
     StandardSimheuristicConfig,
@@ -48,7 +47,6 @@ __all__ = [
     "Simheuristic",
     "SimNearOptimum",
     "SimNearOptimumConfig",
-    "SolutionCallback",
     "StandardSimheuristic",
     "StandardSimheuristicConfig",
 ]
