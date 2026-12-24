@@ -44,22 +44,4 @@ jobs:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
       - run: uv sync --locked
-      - name: Diagnose hanging solve (temporary)
-        if: matrix.python-version == '3.12'
-        continue-on-error: true
-        run: |
-          nproc; free -m
-          timeout 300 uv run python - <<'EOF'
-          import os, time
-          print("cpu_count", os.cpu_count(), "affinity", len(os.sched_getaffinity(0)), flush=True)
-          from tests.example_problems import two_machines_with_setup
-          model = two_machines_with_setup()
-          solutions = []
-          for i in range(7):
-              start = time.time()
-              result = model.solve(display=(i >= 5), exclude_solutions=solutions)
-              print(f"solve {i}: {result.status} in {time.time() - start:.2f}s", flush=True)
-              if result.status.value != "Infeasible":
-                  solutions.append(result.best)
-          EOF
       - run: uv run pytest
