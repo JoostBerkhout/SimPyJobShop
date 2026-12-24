@@ -77,10 +77,10 @@ def test_solve_exclude_solutions_two_machines():
 
     rand_model = two_machines_with_setup()
 
-    # With fewer than 8 workers, CP-SAT cannot prove the final infeasibility
-    # in reasonable time, so the test would hang on machines with few cores
-    # (such as CI runners). Fix the worker count to make it machine
-    # independent.
+    # TODO(#26): with fewer than 8 workers, CP-SAT cannot prove the final
+    # infeasibility in reasonable time, so the test would hang on machines
+    # with few cores (such as CI runners). Fix the worker count to make it
+    # machine independent, until the exclusion uses sequence arcs.
     num_workers = 8
 
     # There are 6 different solutions, let's find them all
