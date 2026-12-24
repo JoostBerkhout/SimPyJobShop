@@ -1,8 +1,6 @@
 import random
 from typing import Any
 
-from pydantic import Field
-
 from pyjobshop import Solution
 from simpyjobshop import RandomModel
 from simpyjobshop.simheuristics.config import (
@@ -12,11 +10,7 @@ from simpyjobshop.simheuristics.config import (
 )
 from simpyjobshop.simheuristics.EliteSolution import EliteSolution
 from simpyjobshop.simheuristics.Simheuristic import Simheuristic
-from simpyjobshop.simheuristics.SolutionCallback import SolutionCallback
-
-
-def _default_det_reprs() -> list[str | float]:
-    return ["mean"]
+from simpyjobshop.solvers.ortools.SolutionCallback import SolutionCallback
 
 
 class DynamicSimheuristicConfig(BaseConfig):
@@ -58,7 +52,7 @@ class DynamicSimheuristicConfig(BaseConfig):
     score_finding_new_best: int = 2
     init_score: int = 1
     max_time_per_cp_solve: int | float = 1.0
-    det_reprs: list[str | float] = Field(default_factory=_default_det_reprs)
+    det_reprs: list[str | float] = ["mean"]
     frac_budget_final_elites_sim: float = 0.0
 
 
@@ -71,9 +65,10 @@ class DynamicSimheuristic(Simheuristic):
         Algorithm settings.
     """
 
+    config: DynamicSimheuristicConfig
+
     def __init__(self, config: DynamicSimheuristicConfig):
         super().__init__(config)
-        self.config: DynamicSimheuristicConfig = config
 
     def run(
         self,

@@ -36,9 +36,10 @@ class DeterministicOptimization(Simheuristic):
         Algorithm settings.
     """
 
+    config: DeterministicOptimizationConfig
+
     def __init__(self, config: DeterministicOptimizationConfig):
         super().__init__(config)
-        self.config: DeterministicOptimizationConfig = config
 
     def run(
         self,

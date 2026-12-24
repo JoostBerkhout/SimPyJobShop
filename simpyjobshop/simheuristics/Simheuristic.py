@@ -13,7 +13,7 @@ from simpyjobshop.simheuristics.config import (
 from simpyjobshop.simheuristics.EliteSet import EliteSet
 from simpyjobshop.simheuristics.EliteSolution import EliteSolution
 from simpyjobshop.simheuristics.Logger import Logger
-from simpyjobshop.simheuristics.SolutionCallback import SolutionCallback
+from simpyjobshop.solvers.ortools.SolutionCallback import SolutionCallback
 
 SOLUTION_FOUND_STATUS = {SolveStatus.OPTIMAL, SolveStatus.FEASIBLE}
 

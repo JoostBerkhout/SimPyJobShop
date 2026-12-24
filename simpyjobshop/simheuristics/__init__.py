@@ -24,11 +24,11 @@ from simpyjobshop.simheuristics.SimNearOptimum import (
     SimNearOptimum,
     SimNearOptimumConfig,
 )
-from simpyjobshop.simheuristics.SolutionCallback import SolutionCallback
 from simpyjobshop.simheuristics.StandardSimheuristic import (
     StandardSimheuristic,
     StandardSimheuristicConfig,
 )
+from simpyjobshop.solvers.ortools.SolutionCallback import SolutionCallback
 
 __all__ = [
     "BaseConfig",

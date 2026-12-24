@@ -8,7 +8,7 @@ from simpyjobshop.simheuristics.config import (
 )
 from simpyjobshop.simheuristics.EliteSolution import EliteSolution
 from simpyjobshop.simheuristics.Simheuristic import Simheuristic
-from simpyjobshop.simheuristics.SolutionCallback import SolutionCallback
+from simpyjobshop.solvers.ortools.SolutionCallback import SolutionCallback
 
 
 class StandardSimheuristicConfig(BaseConfig):
@@ -46,9 +46,10 @@ class StandardSimheuristic(Simheuristic):
         Algorithm settings.
     """
 
+    config: StandardSimheuristicConfig
+
     def __init__(self, config: StandardSimheuristicConfig):
         super().__init__(config)
-        self.config: StandardSimheuristicConfig = config
 
     def run(
         self,

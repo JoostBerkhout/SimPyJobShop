@@ -13,7 +13,7 @@ from simpyjobshop.simheuristics.Simheuristic import (
     SOLUTION_FOUND_STATUS,
     Simheuristic,
 )
-from simpyjobshop.simheuristics.SolutionCallback import SolutionCallback
+from simpyjobshop.solvers.ortools.SolutionCallback import SolutionCallback
 
 
 class SAAConfig(BaseConfig):
@@ -45,9 +45,10 @@ class SAA(Simheuristic):
         Algorithm configuration.
     """
 
+    config: SAAConfig
+
     def __init__(self, config: SAAConfig):
         super().__init__(config)
-        self.config: SAAConfig = config
 
     def run(
         self,

@@ -1,5 +1,5 @@
 from dataclasses import asdict, dataclass
-from typing import TYPE_CHECKING, List, Optional
+from typing import List, Optional
 
 from pyjobshop import (
     Job,
@@ -14,14 +14,10 @@ from pyjobshop import (
     Task,
 )
 from pyjobshop.ProblemData import Constraints, Resource
+from simpyjobshop.solvers.ortools.SolutionCallback import SolutionCallback
 
 from . import solve
 from .RandomModel import RandomModel
-
-if TYPE_CHECKING:
-    from simpyjobshop.simheuristics.SolutionCallback import (
-        SolutionCallback,
-    )
 
 
 @dataclass
@@ -261,7 +257,7 @@ class SAAModel(Model):
         num_workers: int | None = None,
         initial_solution: Solution | None = None,
         exclude_solutions: list[Solution] | None = None,
-        callback: "SolutionCallback | None" = None,
+        callback: SolutionCallback | None = None,
         **kwargs,
     ) -> Result:
         """
