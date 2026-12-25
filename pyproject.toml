@@ -1,6 +1,6 @@
 [project]
 name = "simpyjobshop"
-version = "0.0.0"
+version = "0.1.0"
 description = "Solving stochastic scheduling problems with constraint programming."
 authors = [
     { name = "Joost Berkhout", email = "joost.berkhout@vu.nl"},
