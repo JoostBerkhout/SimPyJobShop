@@ -1,0 +1,14 @@
+# Groups the release notes that GitHub generates ("Generate release notes")
+# by the label of each merged pull request.
+changelog:
+  categories:
+    - title: New features
+      labels: [enhancement]
+    - title: Bug fixes
+      labels: [bug]
+    - title: Documentation
+      labels: [documentation]
+    - title: Refactoring
+      labels: [refactor]
+    - title: Other changes
+      labels: ["*"]

@@ -51,6 +51,15 @@ The [simple example tutorial](https://joostberkhout.github.io/SimPyJobShop/tutor
 - [The WSC 2026 paper](https://3449182.fs1.hubspotusercontent-na1.net/hubfs/3449182/2026%20WSC%20Stamped%20Papers/26WSC-inv199.pdf)
 - [POCSimPyJobShop](https://github.com/JoostBerkhout/POCSimPyJobShop), the proof-of-concept code behind the paper's experiments
 
+## Roadmap
+
+- Support for PyJobShop 0.0.8 and later ([#22](https://github.com/JoostBerkhout/SimPyJobShop/issues/22))
+- Faster solution exclusion, also on machines with few cores ([#26](https://github.com/JoostBerkhout/SimPyJobShop/issues/26))
+- More documentation: a tutorial on the dynamic simheuristic, how-to guides
+  for choosing a simheuristic and modelling random processing times, and
+  pages that explain the ideas behind simheuristics ([#9](https://github.com/JoostBerkhout/SimPyJobShop/issues/9),
+  [#10](https://github.com/JoostBerkhout/SimPyJobShop/issues/10), [#11](https://github.com/JoostBerkhout/SimPyJobShop/issues/11))
+
 ## Citation
 
 If you use SimPyJobShop in your research, please cite the paper. GitHub's "Cite this repository" button gives the reference in APA and BibTeX, based on [`CITATION.cff`](CITATION.cff).
