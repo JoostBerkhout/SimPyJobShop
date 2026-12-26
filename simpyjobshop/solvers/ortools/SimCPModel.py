@@ -1,11 +1,12 @@
 from collections import defaultdict
 from itertools import pairwise
 
-from ortools.sat.python.cp_model import CpSolver, CpSolverSolutionCallback
+from ortools.sat.python.cp_model import CpSolver
 
 from pyjobshop.Result import Result
 from pyjobshop.Solution import Solution
 from pyjobshop.solvers.ortools import CPModel
+from simpyjobshop.solvers.ortools.SolutionCallback import SolutionCallback
 
 
 class SimCPModel(CPModel):
@@ -154,6 +155,8 @@ class SimCPModel(CPModel):
                 new_order_var = self._model.new_bool_var(
                     f"sol_{sol_id}_res_{res_idx}_tasks_{task1}_{task2}_order"
                 )
+                # TODO(#26): use the sequence arc literals instead. Excluding
+                # both orders via midpoints is hard for CP-SAT to refute.
                 twice_midpoint1 = task_var1.start + task_var1.end
                 twice_midpoint2 = task_var2.start + task_var2.end
                 new_order = twice_midpoint1 >= twice_midpoint2
@@ -222,7 +225,7 @@ class SimCPModel(CPModel):
         num_workers: int | None = None,
         initial_solution: Solution | None = None,
         exclude_solutions: list[Solution] | None = None,
-        callback: CpSolverSolutionCallback | None = None,
+        callback: SolutionCallback | None = None,
         **kwargs,
     ) -> Result:
         """

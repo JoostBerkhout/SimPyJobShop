@@ -13,6 +13,7 @@ from simpyjobshop.simheuristics.config import (
 from simpyjobshop.simheuristics.EliteSet import EliteSet
 from simpyjobshop.simheuristics.EliteSolution import EliteSolution
 from simpyjobshop.simheuristics.Logger import Logger
+from simpyjobshop.solvers.ortools.SolutionCallback import SolutionCallback
 
 SOLUTION_FOUND_STATUS = {SolveStatus.OPTIMAL, SolveStatus.FEASIBLE}
 
@@ -105,7 +106,7 @@ class Simheuristic(ABC):
         num_workers: int | None = None,
         initial_solution: Solution | None = None,
         exclude_solutions: list[Solution] | None = None,
-        callback: object | None = None,
+        callback: SolutionCallback | None = None,
     ) -> Result:
         """Solve the model deterministically.
 
@@ -123,7 +124,7 @@ class Simheuristic(ABC):
             Optional warm start.
         exclude_solutions : list[Solution] | None
             Solutions to exclude.
-        callback : object | None
+        callback : SolutionCallback | None
             Optional solver callback.
 
         Returns
@@ -141,7 +142,7 @@ class Simheuristic(ABC):
             callback=callback,
         )
         self.logger.log_event(
-            f"Solver finished with status {result.status}"
+            f"Solver finished with status {result.status.value}"
             f" and objective {result.objective}."
         )
         return result

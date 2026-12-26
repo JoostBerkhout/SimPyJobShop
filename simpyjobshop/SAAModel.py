@@ -14,6 +14,7 @@ from pyjobshop import (
     Task,
 )
 from pyjobshop.ProblemData import Constraints, Resource
+from simpyjobshop.solvers.ortools.SolutionCallback import SolutionCallback
 
 from . import solve
 from .RandomModel import RandomModel
@@ -256,7 +257,7 @@ class SAAModel(Model):
         num_workers: int | None = None,
         initial_solution: Solution | None = None,
         exclude_solutions: list[Solution] | None = None,
-        callback: object | None = None,
+        callback: SolutionCallback | None = None,
         **kwargs,
     ) -> Result:
         """

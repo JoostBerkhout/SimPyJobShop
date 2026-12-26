@@ -1,7 +1,7 @@
 import pytest
 
 from pyjobshop import Solution
-from simpyjobshop.simheuristics.SolutionCallback import SolutionCallback
+from simpyjobshop.solvers.ortools.SolutionCallback import SolutionCallback
 
 
 class TestSolutionCallback:

@@ -13,7 +13,7 @@ from simpyjobshop.simheuristics.Simheuristic import (
     SOLUTION_FOUND_STATUS,
     Simheuristic,
 )
-from simpyjobshop.simheuristics.SolutionCallback import SolutionCallback
+from simpyjobshop.solvers.ortools.SolutionCallback import SolutionCallback
 
 
 class SAAConfig(BaseConfig):
@@ -44,6 +44,8 @@ class SAA(Simheuristic):
     config : SAAConfig
         Algorithm configuration.
     """
+
+    config: SAAConfig
 
     def __init__(self, config: SAAConfig):
         super().__init__(config)
@@ -153,16 +155,14 @@ class SAA(Simheuristic):
         return result
 
     @staticmethod
-    def _create_callback_fun(
-        random_model: RandomModel, simheuristic: Simheuristic
-    ):
+    def _create_callback_fun(random_model: RandomModel, simheuristic: "SAA"):
         """Create callback invoked when a new solution is found.
 
         Parameters
         ----------
         random_model : RandomModel
             Model providing stochastic evaluation.
-        simheuristic : Simheuristic
+        simheuristic : SAA
             Instance managing logging and elite set.
 
         Returns

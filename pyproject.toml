@@ -1,6 +1,6 @@
 [project]
 name = "simpyjobshop"
-version = "0.0.0"
+version = "0.1.0"
 description = "Solving stochastic scheduling problems with constraint programming."
 authors = [
     { name = "Joost Berkhout", email = "joost.berkhout@vu.nl"},
@@ -31,14 +31,14 @@ classifiers = [
 requires-python = ">=3.10"
 dependencies = [
     "pydantic>=2.12.4",
-    "pyjobshop>=0.0.7",
+    "pyjobshop>=0.0.7,<0.0.8",
     "scipy>=1.15.3",
 ]
 
 
 [project.urls]
-Homepage = "TBD"
-Documentation = "TBD"
+Homepage = "https://github.com/JoostBerkhout/SimPyJobShop"
+Documentation = "https://joostberkhout.github.io/SimPyJobShop/"
 Repository = "https://github.com/JoostBerkhout/SimPyJobShop"
 Issues = "https://github.com/JoostBerkhout/SimPyJobShop/issues"
 
@@ -124,5 +124,6 @@ omit = [
 requires = ["setuptools >= 61.0"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools]
-packages = ["simpyjobshop"]
+[tool.setuptools.packages.find]
+include = ["simpyjobshop*"]
+exclude = ["simpyjobshop.test_scripts*"]
