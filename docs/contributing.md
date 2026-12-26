@@ -61,13 +61,13 @@ uv run pytest --cov=. --cov-report=xml
 Build docs locally to verify navigation and API pages.
 
 ```bash
-uv run mkdocs build
+uv run --group docs mkdocs build --strict
 ```
 
 For live preview during edits:
 
 ```bash
-uv run mkdocs serve
+uv run --group docs mkdocs serve
 ```
 
 ## 6. Coding and documentation style
