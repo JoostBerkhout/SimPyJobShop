@@ -22,7 +22,7 @@ This skill is generic. Everything specific to one repository lives in `AGENTS.md
 | Coding skills | The skills that define code quality in this project |
 | Quality checks | The exact commands for lint, type checks, tests, docs build |
 | Environment | Interpreter versions, environment variables, platform pitfalls |
-| Releases | How versions are planned and published |
+| Releases | How versions are planned and published, e.g. package releases, or a tagged version for a paper submission archived on Zenodo for a DOI |
 
 If `AGENTS.md` is missing or lacks a section this skill needs, look at the project's config (`pyproject.toml`, `.pre-commit-config.yaml`, `Makefile`, `package.json`, CI workflows) and propose the missing section to the user. Write it to `AGENTS.md` after approval, so the next session does not have to rediscover it.
 
@@ -149,7 +149,7 @@ Run this gate before opening a PR and after every round of review changes. **Nev
    ```bash
    gh pr create --base main --title "<issue title> (#N)" --body-file <file> --label "<type label of the issue>"
    ```
-   The PR gets the type label of its issue, so that release notes generated from merged PRs group them correctly. The body contains `Closes #N`, the ticked checklist with evidence, the quality gate results, and a short "How to review" note (which files matter most, what to try).
+   The PR gets the type label of its issue, so that PRs can be filtered by kind and, in projects that publish releases, release notes generated from merged PRs group them correctly. The body contains `Closes #N`, the ticked checklist with evidence, the quality gate results, and a short "How to review" note (which files matter most, what to try).
 3. Give the user the PR URL and explain the review step: on GitHub, open **Files changed**, click the `+` next to a line to comment, then **Review changes** → **Request changes** (or **Comment**). When done, tell Claude "process the review on PR #M" (or similar).
 
 ### Processing review comments
