@@ -84,7 +84,11 @@ Trigger: the user describes something to be done in the future.
    ```bash
    gh issue create --title "..." --body-file <file> --label "enhancement,size:small" [--milestone "..."]
    ```
-   Report the issue number and URL. Do not comment on related issues: GitHub shows the mention of `#N` on the other issue by itself.
+   Report the issue number and URL. For each `blocked by` or `blocks` under Related, also register the dependency in GitHub as part of the same approval, so that it shows on both issues:
+   ```bash
+   gh api -X POST repos/{owner}/{repo}/issues/<blocked>/dependencies/blocked_by -F issue_id=$(gh api repos/{owner}/{repo}/issues/<blocking> --jq .id)
+   ```
+   If the repository does not support issue dependencies, add a one-line comment on the other issue instead (`Blocked by #N` or `Blocks #N`). The same applies when a relationship comes up later: add it to the Related section of the issue as well, after approval of the change.
 
 ## 2. "Where were we?"
 
@@ -176,6 +180,8 @@ Trigger: the user says they reviewed the PR, or asks to handle its comments.
 ### After merging
 
 The merge to `main` closes issue #N through `Closes #N`. When the user mentions a merge, or during "where were we?", check that `gh issue view N` shows CLOSED, remove the `in-progress` label, and offer to delete the branch locally (`git branch -d`) and switch back to an updated `main`.
+
+Then check that every "Done when" box on the issue is ticked, since closing the issue leaves them as they are. Tick the ones that are done. Report any that are still open, with a proposal for a follow-up issue.
 
 ## 5. Pausing work
 
