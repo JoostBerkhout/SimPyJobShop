@@ -58,24 +58,23 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Installation instructions: installation.md
-  - Tutorials:
-    - Overview: tutorials/index.md
-    - Simple Example Notebook: tutorials/simple_example.ipynb
-    - Dynamic Simheuristic Notebook: tutorials/dynamic_simheuristic.ipynb
-  - How-To Guides:
-    - Overview: how-to/index.md
-    - Deterministic Models Notebook: how-to/deterministic_models.ipynb
-  - Reference:
-    - Overview: reference/index.md
-    - Package Exports: reference/package.md
-    - Core API:
-      - RandomModel: reference/randommodel.md
-      - SAAModel: reference/saamodel.md
-      - Simulator: reference/simulator.md
-      - SimResults: reference/simresults.md
-      - solve: reference/solve.md
-    - Random Variables: reference/discreterv.md
+  - Getting started:
+    - What SimPyJobShop does: getting-started/introduction.md
+    - From PyJobShop to SimPyJobShop: getting-started/from-pyjobshop.md
+    - Installation: getting-started/installation.md
+    - Citing SimPyJobShop: getting-started/citing.md
+  - Examples:
+    - Simple example: examples/simple_example.ipynb
+    - Deterministic models: examples/deterministic_models.ipynb
+    - Dynamic simheuristic: examples/dynamic_simheuristic.ipynb
+  - API reference:
+    - Package exports: reference/package.md
+    - RandomModel: reference/randommodel.md
+    - SAAModel: reference/saamodel.md
+    - Simulator: reference/simulator.md
+    - SimResults: reference/simresults.md
+    - solve: reference/solve.md
+    - Random variables: reference/discreterv.md
     - Simheuristics: reference/simheuristics.md
-  - Explanation: explanation/index.md
-  - Contributing: contributing.md
+  - Developing:
+    - Contributing: contributing.md

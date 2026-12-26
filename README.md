@@ -43,7 +43,7 @@ elite = StandardSimheuristic(config=config).run(random_model=model)
 print(elite.simulator.results.mean)  # mean simulated objective, about 6
 ```
 
-The [simple example tutorial](https://joostberkhout.github.io/SimPyJobShop/tutorials/simple_example/) walks through this model step by step and plots the schedules.
+The [simple example tutorial](https://joostberkhout.github.io/SimPyJobShop/examples/simple_example/) walks through this model step by step and plots the schedules.
 
 ## Links
 

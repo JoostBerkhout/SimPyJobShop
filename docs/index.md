@@ -1,19 +1,31 @@
-# SimPyJobShop Documentation
+# SimPyJobShop
 
-Welcome to the SimPyJobShop documentation.
+SimPyJobShop finds schedules that hold up when processing times, release
+dates or other parameters are uncertain. It combines constraint programming
+with simulation, and accompanies the paper
+[Dynamic Simheuristics for Stochastic Scheduling Problems](https://3449182.fs1.hubspotusercontent-na1.net/hubfs/3449182/2026%20WSC%20Stamped%20Papers/26WSC-inv199.pdf)
+(Winter Simulation Conference 2026).
 
-This documentation follows the Diataxis framework and is split into four
-complementary sections:
+## Built on PyJobShop
 
-- **Tutorials**: learning-oriented, step-by-step lessons.
-- **How-To Guides**: task-oriented instructions for specific goals.
-- **Reference**: factual, API-style information.
-- **Explanation**: concept-oriented background and design rationale.
+You model a scheduling problem in SimPyJobShop the same way as in
+[PyJobShop](https://pyjobshop.org). The one difference is that you start from
+a `RandomModel` instead of a `Model`, so every PyJobShop model works as it
+is. On top of that, parameters can be random variables, such as a processing
+time that follows a Poisson distribution.
 
-## Start here
+The two packages split the work:
 
-- New to the project? Go to `Tutorials`.
-- Trying to accomplish a concrete task? Use `How-To Guides`.
-- Looking for exact behavior or parameters? Check `Reference`.
-- Want to understand why things are designed this way? Read
-  `Explanation`.
+- How to model a scheduling problem is covered by the
+  [PyJobShop documentation](https://pyjobshop.org).
+- How to optimize and simulate it under uncertainty, with simheuristics, is
+  covered here.
+
+## Where to start
+
+- [What SimPyJobShop does](getting-started/introduction.md) explains the idea
+  in half a page.
+- [From PyJobShop to SimPyJobShop](getting-started/from-pyjobshop.md) lists
+  the parameters that can be random and the random variables you can use.
+- The [simple example](examples/simple_example.ipynb) goes from a model to a
+  simulated schedule.
