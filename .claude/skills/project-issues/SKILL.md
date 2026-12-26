@@ -84,7 +84,7 @@ Trigger: the user describes something to be done in the future.
    ```bash
    gh issue create --title "..." --body-file <file> --label "enhancement,size:small" [--milestone "..."]
    ```
-   Report the issue number and URL. If the new issue blocks or is blocked by another, add a one-line comment on the other issue too (`Blocked by #N` / `Blocks #N`), as part of the same approval.
+   Report the issue number and URL. Do not comment on related issues: GitHub shows the mention of `#N` on the other issue by itself.
 
 ## 2. "Where were we?"
 
@@ -143,9 +143,9 @@ Run this gate before opening a PR and after every round of review changes. **Nev
 1. **Verify completion.** Go through every "Done when" item and show the evidence: file and line, test name, docs page, output file. Then run the quality gate. Flag anything missing and fix it first, or ask whether to drop it from the list.
 2. Push the branch and open the PR after the user approves:
    ```bash
-   gh pr create --base main --title "<issue title> (#N)" --body-file <file>
+   gh pr create --base main --title "<issue title> (#N)" --body-file <file> --label "<type label of the issue>"
    ```
-   The body contains `Closes #N`, the ticked checklist with evidence, the quality gate results, and a short "How to review" note (which files matter most, what to try).
+   The PR gets the type label of its issue, so that release notes generated from merged PRs group them correctly. The body contains `Closes #N`, the ticked checklist with evidence, the quality gate results, and a short "How to review" note (which files matter most, what to try).
 3. Give the user the PR URL and explain the review step: on GitHub, open **Files changed**, click the `+` next to a line to comment, then **Review changes** → **Request changes** (or **Comment**). When done, tell Claude "process the review on PR #M" (or similar).
 
 ### Processing review comments
