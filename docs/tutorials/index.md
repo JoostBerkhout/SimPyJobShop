@@ -16,3 +16,5 @@ pip install simpyjobshop
 ## Notebook tutorials
 
 - `Simple Example Notebook`: end-to-end model setup and simulation.
+- `Dynamic Simheuristic Notebook`: stochastic permutation flow shop
+  solved with `DynamicSimheuristic`.

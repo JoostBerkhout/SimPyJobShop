@@ -62,6 +62,7 @@ nav:
   - Tutorials:
     - Overview: tutorials/index.md
     - Simple Example Notebook: tutorials/simple_example.ipynb
+    - Dynamic Simheuristic Notebook: tutorials/dynamic_simheuristic.ipynb
   - How-To Guides:
     - Overview: how-to/index.md
     - Deterministic Models Notebook: how-to/deterministic_models.ipynb
