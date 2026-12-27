@@ -35,8 +35,8 @@ they simulate:
   each new best schedule during the search.
 - `SimLastHeuristic` collects promising schedules without simulating them,
   and simulates only the best ones at the end.
-- `SimNearOptimum` searches near the optimum of the deterministic version
-  and simulates the elite schedules at the end.
+- `SimNearOptimum` lists the best schedules of the deterministic version
+  one by one, and simulates each.
 - `DynamicSimheuristic` switches between several quantiles during the
   search, and picks the ones that led to better simulated schedules more
   often. This is the method of the
@@ -53,4 +53,6 @@ they simulate:
 In the experiments of that paper, on five problem types, no method wins
 everywhere. The dynamic simheuristic does best when tardiness is penalized,
 and the simulate-last heuristic is a strong baseline across problem types.
-Section 3 of the paper describes the dynamic simheuristic in detail.
+Section 3 of the paper describes the dynamic simheuristic in detail, and
+the [dynamic simheuristic](../examples/dynamic_simheuristic.ipynb) example
+compares it with three other methods on a small flow shop.
