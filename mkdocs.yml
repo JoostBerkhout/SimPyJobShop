@@ -66,6 +66,7 @@ nav:
   - Examples:
     - Simple example: examples/simple_example.ipynb
     - Deterministic models: examples/deterministic_models.ipynb
+    - Choosing a simheuristic: examples/choosing_a_simheuristic.ipynb
     - Dynamic simheuristic: examples/dynamic_simheuristic.ipynb
   - API reference:
     - Package exports: reference/package.md
