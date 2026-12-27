@@ -19,6 +19,7 @@ Changed Python code must follow these skills in `.claude/skills/`:
 - `python-clean-tests` for tests
 - `python-boy-scout` for small cleanups, limited to the touched code
 - `writing-style` for docs, issues and PR text
+- Notebooks count as both: markdown cells follow `writing-style`, code cells follow the Python skills above
 
 ## Quality checks
 

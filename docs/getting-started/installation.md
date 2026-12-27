@@ -1,6 +1,7 @@
-# Installation instructions
+# Installation
 
-SimPyJobShop needs Python 3.10, 3.11 or 3.12. Install it with pip:
+SimPyJobShop needs Python 3.10, 3.11 or 3.12. Install it with pip, which
+also installs PyJobShop and OR-Tools:
 
 ```bash
 pip install simpyjobshop
