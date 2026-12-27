@@ -1,24 +1,75 @@
 # From PyJobShop to SimPyJobShop
 
 A SimPyJobShop model is a PyJobShop model built with a `RandomModel`.
-`RandomModel` is a subclass of PyJobShop's `Model`, so you can follow any
-[PyJobShop example](https://pyjobshop.org) and write `RandomModel()` where it
-says `Model()`. The only addition is that parameters can be random:
+`RandomModel` is a subclass of PyJobShop's `Model`, so you can take any
+[PyJobShop example](https://pyjobshop.org) and make two changes. Build a
+`RandomModel` instead of a `Model`, and make some parameters random.
+
+## An example
+
+PyJobShop's
+[simple example](https://pyjobshop.org/stable/examples/simple_example.html)
+has four jobs with two tasks each, and two machines. In PyJobShop's terms, a
+job groups tasks, a task is a piece of work to schedule, and a machine
+processes one task at a time. A mode states on which machine a task can run
+and how long it then takes. This is the model in PyJobShop:
+
+```python
+from pyjobshop import Model
+
+model = Model()
+jobs = [model.add_job() for _ in range(4)]
+tasks = [[model.add_task(job=job) for _ in range(2)] for job in jobs]
+machines = [model.add_machine() for _ in range(2)]
+
+for job in range(len(jobs)):
+    for task in tasks[job]:
+        for machine in machines:
+            duration = job + 1
+            model.add_mode(task, machine, duration)
+```
+
+The same model in SimPyJobShop, where each duration follows a Poisson
+distribution with the original duration as its mean:
 
 ```python
 from simpyjobshop import Poisson, RandomModel
 
 model = RandomModel()
-machine = model.add_machine()
-job = model.add_job(due_date=6)
-task = model.add_task(job)
-model.add_mode(task, machine, duration=Poisson(4, seed=1))
+jobs = [model.add_job() for _ in range(4)]
+tasks = [[model.add_task(job=job) for _ in range(2)] for job in jobs]
+machines = [model.add_machine() for _ in range(2)]
+
+for job in range(len(jobs)):
+    for task_idx, task in enumerate(tasks[job]):
+        for machine in machines:
+            duration = Poisson(job + 1, seed=2 * job + task_idx)
+            model.add_mode(task, machine, duration)
 ```
+
+Each task gets its own seed, so the durations of different tasks are
+independent (see [random variables](#random-variables) below). A
+simheuristic then optimizes the model and simulates the schedules it finds:
+
+```python
+from simpyjobshop.simheuristics import (
+    StandardSimheuristic,
+    StandardSimheuristicConfig,
+)
+
+config = StandardSimheuristicConfig(num_sims=100)
+elite = StandardSimheuristic(config=config).run(random_model=model)
+print(elite.simulator.results.mean)  # mean simulated makespan
+```
+
+## How random parameters get their values
 
 A random parameter starts with its mean, cast to an integer, as its value.
 `Poisson(4)` thus gives a duration of 4, and `Poisson(2.6)` a duration of 2.
-The simheuristics and the `Simulator` replace these values by quantiles or
-samples while they run.
+
+To optimize, a simheuristic replaces these values by means or quantiles,
+which gives a deterministic version of the problem. To simulate a schedule,
+the `Simulator` replaces them by samples.
 
 ## Parameters that can be random
 

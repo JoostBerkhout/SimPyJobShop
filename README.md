@@ -6,6 +6,10 @@ SimPyJobShop solves stochastic scheduling problems by combining constraint progr
 
 It is research software in an early (alpha) stage, and its interface may still change. It accompanies the paper [Dynamic Simheuristics for Stochastic Scheduling Problems](https://3449182.fs1.hubspotusercontent-na1.net/hubfs/3449182/2026%20WSC%20Stamped%20Papers/26WSC-inv199.pdf) (Winter Simulation Conference 2026).
 
+## From PyJobShop to SimPyJobShop
+
+You model a problem exactly as in [PyJobShop](https://pyjobshop.org), with a `RandomModel` instead of a `Model`. Many parameters can then be random variables, for example `model.add_mode(task, machine, Poisson(3))` for a random duration. The [docs](https://joostberkhout.github.io/SimPyJobShop/getting-started/from-pyjobshop/) show PyJobShop's simple example next to its SimPyJobShop version.
+
 ## Installation
 
 SimPyJobShop needs Python 3.10, 3.11 or 3.12.
@@ -62,7 +66,7 @@ The [simple example tutorial](https://joostberkhout.github.io/SimPyJobShop/examp
 
 ## Citation
 
-If you use SimPyJobShop in your research, please cite the paper. GitHub's "Cite this repository" button gives the reference in APA and BibTeX, based on [`CITATION.cff`](CITATION.cff).
+If you use SimPyJobShop in your research, please cite the paper. On the repository page on GitHub, click "Cite this repository" in the About section on the right for the reference in APA or BibTeX.
 
 ## License
 

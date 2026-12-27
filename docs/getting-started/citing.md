@@ -17,7 +17,6 @@ If you use SimPyJobShop in your research, please cite the paper:
 }
 ```
 
-The repository's
-[`CITATION.cff`](https://github.com/JoostBerkhout/SimPyJobShop/blob/main/CITATION.cff)
-holds the same reference. GitHub shows it in APA and BibTeX under "Cite this
-repository".
+On the [repository page](https://github.com/JoostBerkhout/SimPyJobShop),
+"Cite this repository" in the About section on the right gives the same
+reference in APA and BibTeX.

@@ -1,7 +1,7 @@
 # SimPyJobShop
 
-SimPyJobShop finds schedules that hold up when processing times, release
-dates or other parameters are uncertain. It combines constraint programming
+SimPyJobShop finds schedules that perform well when processing times,
+release dates or other parameters are uncertain. It combines constraint programming
 with simulation, and accompanies the paper
 [Dynamic Simheuristics for Stochastic Scheduling Problems](https://3449182.fs1.hubspotusercontent-na1.net/hubfs/3449182/2026%20WSC%20Stamped%20Papers/26WSC-inv199.pdf)
 (Winter Simulation Conference 2026).
@@ -23,9 +23,10 @@ The two packages split the work:
 
 ## Where to start
 
-- [What SimPyJobShop does](getting-started/introduction.md) explains the idea
-  in half a page.
-- [From PyJobShop to SimPyJobShop](getting-started/from-pyjobshop.md) lists
-  the parameters that can be random and the random variables you can use.
+- [What SimPyJobShop does](getting-started/introduction.md) briefly explains
+  the idea.
+- [From PyJobShop to SimPyJobShop](getting-started/from-pyjobshop.md) turns
+  PyJobShop's simple example into a SimPyJobShop model, and lists the
+  parameters that can be random.
 - The [simple example](examples/simple_example.ipynb) goes from a model to a
   simulated schedule.
